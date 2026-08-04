@@ -1,4 +1,3 @@
-import { OFFLINE_LIMIT_HOURS } from '../config/balance';
 import type { OfflineResult } from '../types';
 import type { BuildingManager } from './BuildingManager';
 import type { PrestigeManager } from './PrestigeManager';
@@ -22,7 +21,7 @@ export function calculateOffline(params: {
   const diffMs = now - lastSeen;
   if (diffMs <= 0) return null;
 
-  const limitedHours = Math.min(diffMs / (1000 * 60 * 60), OFFLINE_LIMIT_HOURS);
+  const limitedHours = Math.min(diffMs / (1000 * 60 * 60), prestige.offlineLimitHours);
   const fullSeconds = Math.floor(limitedHours * 3600);
   if (fullSeconds <= 0) return null;
 

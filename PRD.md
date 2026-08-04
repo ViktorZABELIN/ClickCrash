@@ -70,6 +70,9 @@ Destroying any building advances to the next (including procedural). No soft-loc
 | clickMoney | +1 money per click | `15 * 1.65^level` |
 | drones | +1 drone | `50 * 1.7^level` |
 | dronePower | +1 drone power | `100 * 1.8^level` |
+| abilityPower | +5% ability power | `200 * 1.85^level` |
+| abilityCooldown | −2% ability CD (cap −40%) | `250 * 1.9^level` |
+| scrapBonus | +5% destroy/threshold money | `180 * 1.8^level` |
 | critChance | +1% crit | `500 * 2^level` |
 | critDamage | +0.5× crit mult | `800 * 2^level` |
 
@@ -86,8 +89,15 @@ Laser is weaker than the old 20%/45s version so rocket stays the burst option an
 ## Prestige
 
 - Unlock if `buildingIndex >= 7` **OR** `totalEarned >= 2_000_000`.
-- Tech gained: `floor(totalEarned / 500_000)` (linear: 500K → 1, 1.5M → 3).
-- On prestige: reset money, totalEarned, building, run upgrades; keep techPoints and purchasedTech.
+- Tech gained: `floor(totalEarned / 500_000)` (linear: 500K → 1, 1.5M → 3); `prestige_amplifier` tech → ×1.25.
+- On prestige: reset money, totalEarned, building, run upgrades, boosts; keep techPoints, purchasedTech, increment `prestigeCount`.
+- Prestige button opens optional ad dialog (Да / Отказаться); both paths complete prestige.
+
+## Ads (stub)
+
+- Interstitial after building destroy, **90s** global cooldown.
+- Rewarded: money button (top bar), prestige ask, timed boosts (×10 click / click money / drone power, +100 drones for 2 min).
+- Save key: `clickcrash-save-v6` (migrates v4/v5).
 
 ## Tech tree
 
@@ -115,6 +125,17 @@ Branches are linear via `requires`.
 
 ### Ultimate
 1. `orbital_strike` (12) — every 30s deal 5% building HP; requires ≥6 purchased techs (no linear prior in branch)
+
+### Branch tips (+1 each)
+- active: `precision_demolition` — +15% click  
+- drone: `swarm_protocol` — +20% drones  
+- economy: `bulk_contracts` — +15% destroy money  
+- qol: `overclock` — smart upgrades every 2s  
+
+### Prestige-gated
+- `abilities` at ≥3 prestiges  
+- `offline_plus` at ≥7  
+- `mega` at ≥15
 
 ## Offline
 

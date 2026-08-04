@@ -29,4 +29,13 @@ describe('UpgradeManager click money', () => {
     expect(upgrades.upgrades.clickMoney).toBe(1);
     expect(upgrades.getClickMoney()).toBe(BASE_CLICK_MONEY + 1);
   });
+
+  it('caps ability cooldown reduction at 40%', () => {
+    const economy = new EconomyManager();
+    const prestige = new PrestigeManager();
+    const damage = new DamageManager(prestige);
+    const upgrades = new UpgradeManager(economy, damage);
+    upgrades.upgrades.abilityCooldown = 100;
+    expect(upgrades.getAbilityCooldownMultiplier()).toBe(0.6);
+  });
 });

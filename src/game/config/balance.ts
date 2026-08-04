@@ -33,3 +33,23 @@ export const BASE_CRIT_MULTIPLIER = 5;
 
 /** Базовые деньги за один клик (без апгрейда). */
 export const BASE_CLICK_MONEY = 1;
+
+/** Run upgrade: ability CD reduction per level and hard cap. */
+export const ABILITY_CD_REDUCTION_PER_LEVEL = 0.02;
+export const ABILITY_CD_REDUCTION_CAP = 0.4;
+/** Run upgrade: +5% ability power per level. */
+export const ABILITY_POWER_PER_LEVEL = 0.05;
+/** Run upgrade: +5% scrap/destroy money per level. */
+export const SCRAP_BONUS_PER_LEVEL = 0.05;
+
+export const INTERSTITIAL_COOLDOWN_MS = 90_000;
+export const MONEY_REWARD_COOLDOWN_MS = 60_000;
+export const BOOST_DURATION_MS = 120_000;
+export const BOOST_CLICK_MULT = 10;
+export const BOOST_DRONE_ARMY = 100;
+
+export const BRANCH_PRESTIGE_GATES = {
+  abilities: 3,
+  offline_plus: 7,
+  mega: 15,
+} as const;

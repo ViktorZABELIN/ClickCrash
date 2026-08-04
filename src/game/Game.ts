@@ -1,18 +1,26 @@
-import { ABILITIES, AUTOSAVE_MS, BLOCKS_COUNT } from './config/balance';
+import { ABILITIES, AUTOSAVE_MS, BLOCKS_COUNT, PRESTIGE_DIVISOR } from './config/balance';
 import { formatBuildingProgress } from './config/buildings';
-import { BRANCH_NAMES, BRANCH_ORDER, TECH_TREE, getTechName } from './config/techTree';
+import {
+  BRANCH_NAMES,
+  BRANCH_ORDER,
+  TECH_TREE,
+  getBranchPrestigeGate,
+  getTechName,
+} from './config/techTree';
+import { AdsService } from './systems/AdsService';
+import { BoostManager } from './systems/BoostManager';
 import { BuildingManager } from './systems/BuildingManager';
 import { DamageManager } from './systems/DamageManager';
 import { EconomyManager } from './systems/EconomyManager';
-import { formatNumber } from './systems/format';
+import { Feedback } from './systems/Feedback';
+import { formatNumber, formatTechPointsLabel } from './systems/format';
 import { IdleManager } from './systems/IdleManager';
 import { calculateOffline } from './systems/OfflineCalculator';
-import { Feedback } from './systems/Feedback';
 import { PrestigeManager } from './systems/PrestigeManager';
 import { SaveManager } from './systems/SaveManager';
 import { SettingsManager } from './systems/SettingsManager';
 import { UpgradeManager } from './systems/UpgradeManager';
-import type { AbilityId, Building, UpgradeId } from './types';
+import type { AbilityId, BoostId, Building, UpgradeId } from './types';
 import { getBuildingMarkup } from './view/buildingsSvg';
 import { getTechIcon, getUpgradeIcon, withMoneyIcon, withTechIcon } from './view/icons';
 import type { GameDom } from './view/shell';
@@ -33,6 +41,8 @@ export class Game {
   private idleManager: IdleManager;
   private saveManager = new SaveManager();
   private settings = new SettingsManager();
+  private ads = new AdsService();
+  private boosts = new BoostManager();
   private feedback: Feedback;
   private vfx: Vfx;
 
@@ -74,16 +84,44 @@ export class Game {
 
     this.bindInput();
     this.bindSettingsUi();
+    this.bindAdsUi();
     this.syncSettingsUi();
     this.load();
+    this.syncBoostSnapshot();
     this.renderUpgrades();
     this.renderTechTree();
     this.updateTopBar();
     this.updateBuildingUI();
     this.updatePrestigeUI();
     this.updateAbilitiesUI();
+    this.updateBoostButtons();
     this.lastSaveTime = Date.now();
     this.rafId = requestAnimationFrame((t) => this.gameLoop(t));
+  }
+
+  private syncBoostSnapshot(): void {
+    this.damageManager.setBoostSnapshot({
+      clickDamageMult: this.boosts.clickDamageMultiplier(),
+      dronePowerMult: this.boosts.dronePowerMultiplier(),
+      bonusDrones: this.boosts.bonusDrones(),
+    });
+  }
+
+  private abilityPowerMult(): number {
+    return (
+      this.upgradeManager.getAbilityPowerMultiplier() * (1 + this.prestige.abilityPowerBonus)
+    );
+  }
+
+  private abilityCdMult(): number {
+    return Math.max(
+      0.6,
+      this.upgradeManager.getAbilityCooldownMultiplier() * (1 - this.prestige.abilityCooldownBonus),
+    );
+  }
+
+  private scrapMult(): number {
+    return this.upgradeManager.getScrapBonusMultiplier();
   }
 
   dispose(): void {
@@ -110,17 +148,18 @@ export class Game {
 
   private onBuildingAdvance(building: Building): void {
     if (this.prestige.has('demolition_contracts')) {
-      this.economy.add(building.reward * 0.1);
+      this.economy.add(building.reward * 0.1 * this.scrapMult());
     }
   }
 
   private onBuildingDestroyed(building: Building, phaseMult: number): void {
-    let reward = building.reward * phaseMult * (1 + this.prestige.incomeBonus);
+    let reward = building.reward * phaseMult * (1 + this.prestige.incomeBonus) * this.scrapMult();
     if (this.prestige.has('golden_debris') && Math.random() < 0.05) reward *= 3;
     this.economy.add(reward);
     this.updateTopBar(true);
     this.vfx.triggerShake(false);
     this.vfx.destroyFlash();
+    void this.ads.showInterstitial('building_destroyed');
   }
 
   private onThresholdCrossed(phaseMult: number): void {
@@ -128,7 +167,10 @@ export class Game {
     const bonusTypes = ['money', 'damage', 'ability'] as const;
     const type = bonusTypes[Math.floor(Math.random() * bonusTypes.length)];
     if (type === 'money') {
-      const drop = Math.floor(b.reward * 0.05 * phaseMult) * (1 + this.prestige.incomeBonus);
+      const drop =
+        Math.floor(b.reward * 0.05 * phaseMult) *
+        (1 + this.prestige.incomeBonus) *
+        this.scrapMult();
       this.economy.add(drop);
       this.dom.moneyDisplay.classList.add('money-up');
       setTimeout(() => this.dom.moneyDisplay.classList.remove('money-up'), 400);
@@ -233,11 +275,16 @@ export class Game {
       this.economy.totalEarned,
     );
     this.dom.prestigeBtn.disabled = !can;
-    const nextThreshold = this.prestige.nextThresholdEarned(this.economy.totalEarned);
+    const earned = Math.floor(this.economy.totalEarned);
+    const points = this.prestige.calculateTech(earned);
+    const pointsHtml = withTechIcon(
+      points > 0 ? `+${formatTechPointsLabel(points)}` : formatTechPointsLabel(0),
+    );
     this.dom.prestigeEarnedCounter.innerHTML =
-      withMoneyIcon(formatNumber(Math.floor(this.economy.totalEarned))) +
+      withMoneyIcon(formatNumber(earned)) +
+      `<span class="prestige-points-preview">(${pointsHtml})</span>` +
       '<span class="amount-sep">/</span>' +
-      withMoneyIcon(formatNumber(nextThreshold));
+      withMoneyIcon(formatNumber(PRESTIGE_DIVISOR));
   }
 
   private renderTechTree(): void {
@@ -245,8 +292,14 @@ export class Game {
     for (const branch of BRANCH_ORDER) {
       const nodes = TECH_TREE.filter((n) => n.branch === branch);
       const section = document.createElement('div');
-      section.className = 'tech-branch';
-      section.innerHTML = `<h3 class="tech-branch-title">${BRANCH_NAMES[branch]}</h3>`;
+      const gate = getBranchPrestigeGate(branch);
+      const branchUnlocked = this.prestige.isBranchUnlocked(branch);
+      section.className = 'tech-branch' + (branchUnlocked ? '' : ' tech-branch--locked');
+      const gateNote =
+        gate > 0 && !branchUnlocked
+          ? `<p class="tech-branch-lock">Откроется после ${gate} перерождений (сейчас ${this.prestige.prestigeCount})</p>`
+          : '';
+      section.innerHTML = `<h3 class="tech-branch-title">${BRANCH_NAMES[branch]}</h3>${gateNote}`;
       const list = document.createElement('div');
       list.className = 'tech-branch-list';
 
@@ -259,7 +312,9 @@ export class Game {
 
         let lockNote = '';
         if (!bought && !canBuy) {
-          if (node.requires && !this.prestige.has(node.requires)) {
+          if (!branchUnlocked) {
+            lockNote = `<div class="tech-req">Откроется после ${gate} перерождений</div>`;
+          } else if (node.requires && !this.prestige.has(node.requires)) {
             lockNote = `<div class="tech-req">Требования: ${getTechName(node.requires)}</div>`;
           } else if (node.id === 'orbital_strike' && this.prestige.purchasedCount < 6) {
             lockNote = `<div class="tech-req">Требования: ещё ${6 - this.prestige.purchasedCount} купленных технологий</div>`;
@@ -387,17 +442,23 @@ export class Game {
     if (data.remaining > now) return;
 
     const b = this.buildingManager.currentBuilding;
+    const power = this.abilityPowerMult();
     this.vfx.triggerShake(false);
 
     if (name === 'rocket') {
-      const dmg = b.maxHp * ABILITIES.rocket.hpPercent;
+      const dmg = b.maxHp * ABILITIES.rocket.hpPercent * power;
       this.buildingManager.damage(dmg);
       this.vfx.showFloatingText(dmg, false, null, null);
     } else if (name === 'quake') {
-      this.damageManager.abilityMultiplier = ABILITIES.quake.multiplier;
+      this.damageManager.abilityMultiplier = ABILITIES.quake.multiplier * power;
       data.activeUntil = now + ABILITIES.quake.duration;
+      if (this.prestige.has('shockwave')) {
+        const wave = b.maxHp * 0.03 * power;
+        this.buildingManager.damage(wave);
+        this.vfx.showFloatingText(wave, false, null, null);
+      }
     } else if (name === 'laser') {
-      const dmg = b.maxHp * ABILITIES.laser.hpPercent;
+      const dmg = b.maxHp * ABILITIES.laser.hpPercent * power;
       this.buildingManager.damage(dmg);
       this.vfx.showFloatingText(dmg, false, null, null);
     } else {
@@ -405,14 +466,14 @@ export class Game {
       void _exhaustive;
     }
 
-    data.remaining = now + data.baseCd;
+    data.remaining = now + data.baseCd * this.abilityCdMult();
     this.feedback.ability();
     this.updateBuildingUI();
     this.updateAbilitiesUI();
   }
 
   private grantClickMoney(clientX: number | null, clientY: number | null): void {
-    const money = this.upgradeManager.getClickMoney();
+    const money = this.upgradeManager.getClickMoney(this.boosts.clickMoneyMultiplier());
     if (money <= 0) return;
     this.economy.add(money);
     this.vfx.showFloatingMoney(money, clientX, clientY);
@@ -483,8 +544,109 @@ export class Game {
     this.on(this.dom.rocketBtn, 'click', () => this.triggerAbility('rocket'));
     this.on(this.dom.quakeBtn, 'click', () => this.triggerAbility('quake'));
     this.on(this.dom.laserBtn, 'click', () => this.triggerAbility('laser'));
-    this.on(this.dom.prestigeBtn, 'click', () => this.doPrestige());
+    this.on(this.dom.prestigeBtn, 'click', () => this.openPrestigeAdModal());
     this.on(this.dom.offlineOkBtn, 'click', () => this.claimOffline());
+  }
+
+  private bindAdsUi(): void {
+    this.on(this.dom.moneyAdBtn, 'click', () => {
+      void this.claimMoneyAd();
+    });
+    this.on(this.dom.boostClickPowerBtn, 'click', () => {
+      void this.activateBoostFromAd('boostClickPower');
+    });
+    this.on(this.dom.boostClickMoneyBtn, 'click', () => {
+      void this.activateBoostFromAd('boostClickMoney');
+    });
+    this.on(this.dom.boostDronePowerBtn, 'click', () => {
+      void this.activateBoostFromAd('boostDronePower');
+    });
+    this.on(this.dom.boostDroneArmyBtn, 'click', () => {
+      void this.activateBoostFromAd('boostDroneArmy');
+    });
+    this.on(this.dom.prestigeAdYesBtn, 'click', () => {
+      void this.confirmPrestigeWithAd(true);
+    });
+    this.on(this.dom.prestigeAdNoBtn, 'click', () => {
+      void this.confirmPrestigeWithAd(false);
+    });
+  }
+
+  private openPrestigeAdModal(): void {
+    if (
+      !this.prestige.canPrestige(this.buildingManager.currentIndex, this.economy.totalEarned)
+    ) {
+      return;
+    }
+    this.dom.prestigeAdModal.classList.remove('hidden');
+  }
+
+  private async confirmPrestigeWithAd(watch: boolean): Promise<void> {
+    this.dom.prestigeAdModal.classList.add('hidden');
+    if (watch) {
+      await this.ads.showRewarded('prestige');
+    }
+    this.doPrestige();
+  }
+
+  private rewardedMoneyAmount(): number {
+    const cheapest = this.upgradeManager.cheapestUpgradePrice();
+    const click = this.upgradeManager.getClickMoney();
+    const reward = this.buildingManager.currentBuilding.reward;
+    return Math.max(50, Math.floor(Math.max(cheapest, click * 25, reward * 0.15)));
+  }
+
+  private async claimMoneyAd(): Promise<void> {
+    if (!this.ads.canShowMoneyReward()) return;
+    const ok = await this.ads.showRewarded('money');
+    if (!ok) return;
+    const amount = this.rewardedMoneyAmount();
+    this.economy.add(amount);
+    this.feedback.uiToggle();
+    this.updateTopBar(true);
+    this.updateBoostButtons();
+  }
+
+  private async activateBoostFromAd(id: BoostId): Promise<void> {
+    const ok = await this.ads.showRewarded(id);
+    if (!ok) return;
+    this.boosts.activate(id);
+    this.syncBoostSnapshot();
+    this.feedback.uiToggle();
+    this.updateBoostButtons();
+    this.updateDroneStatsUI();
+  }
+
+  private formatBoostLabel(base: string, id: BoostId): string {
+    const ms = this.boosts.remainingMs(id);
+    if (ms <= 0) return base;
+    const sec = Math.ceil(ms / 1000);
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${base} ${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  private updateBoostButtons(): void {
+    this.dom.boostClickPowerBtn.textContent = this.formatBoostLabel(
+      '×10 клик',
+      'boostClickPower',
+    );
+    this.dom.boostClickMoneyBtn.textContent = this.formatBoostLabel(
+      '×10 $ клик',
+      'boostClickMoney',
+    );
+    this.dom.boostDronePowerBtn.textContent = this.formatBoostLabel(
+      '×10 дроны',
+      'boostDronePower',
+    );
+    this.dom.boostDroneArmyBtn.textContent = this.formatBoostLabel(
+      '+100 дронов',
+      'boostDroneArmy',
+    );
+
+    const moneyCd = this.ads.moneyRewardRemainingMs();
+    this.dom.moneyAdBtn.disabled = moneyCd > 0;
+    this.dom.moneyAdBtn.textContent = moneyCd > 0 ? `${Math.ceil(moneyCd / 1000)}с` : '▶+';
   }
 
   private syncSettingsUi(): void {
@@ -534,6 +696,8 @@ export class Game {
     this.economy.resetRun();
     this.buildingManager.resetToStart();
     this.upgradeManager.reset();
+    this.boosts.clear();
+    this.syncBoostSnapshot();
     this.damageManager.resetRunStats(this.upgradeManager.upgrades);
     this.prestige.applyPrestige(earnedThisRun);
     this.vfx.prestigeFlash();
@@ -543,6 +707,7 @@ export class Game {
     this.updateBuildingUI();
     this.updateTopBar();
     this.updatePrestigeUI();
+    this.updateBoostButtons();
     this.save();
   }
 
@@ -562,8 +727,10 @@ export class Game {
       currentBuildingIndex: this.buildingManager.currentIndex,
       currentHp: this.buildingManager.currentHp,
       techPoints: this.prestige.techPoints,
+      prestigeCount: this.prestige.prestigeCount,
       purchasedTech: this.prestige.purchasedTech,
       upgrades: this.upgradeManager.upgrades,
+      boosts: this.boosts.toSave(),
     });
     this.lastSaveTime = Date.now();
   }
@@ -575,9 +742,12 @@ export class Game {
     this.economy.money = state.money;
     this.economy.totalEarned = state.totalEarned;
     this.prestige.techPoints = state.techPoints;
+    this.prestige.prestigeCount = state.prestigeCount;
     this.prestige.purchasedTech = state.purchasedTech;
 
     this.upgradeManager.upgrades = { ...state.upgrades };
+    this.boosts.fromSave(state.boosts);
+    this.syncBoostSnapshot();
     this.damageManager.resetRunStats(this.upgradeManager.upgrades);
 
     const hp = state.currentHp || this.buildingManager.currentBuilding.maxHp;
@@ -597,7 +767,11 @@ export class Game {
       this.dom.offlineDamage.textContent = formatNumber(offline.damage);
       this.dom.offlinePercent.textContent = String(Math.round(offline.fraction * 100));
       this.dom.offlineReward.textContent = formatNumber(offline.reward);
-      this.dom.offlineModal.classList.remove('hidden');
+      if (this.prestige.has('auto_claim')) {
+        this.claimOffline();
+      } else {
+        this.dom.offlineModal.classList.remove('hidden');
+      }
     }
   }
 
@@ -605,6 +779,7 @@ export class Game {
     if (this.disposed) return;
     const now = performance.now() / 1000;
 
+    this.syncBoostSnapshot();
     this.idleManager.tick();
 
     if (this.abilities.quake.activeUntil && this.abilities.quake.activeUntil < now) {
@@ -620,14 +795,16 @@ export class Game {
       this.lastAutoAbility = now;
       this.tryAutoAbility();
     }
-    if (this.prestige.has('smart_upgrade') && now - this.lastSmartUpgrade >= 3) {
+    const smartInterval = this.prestige.smartUpgradeIntervalSec;
+    if (this.prestige.has('smart_upgrade') && now - this.lastSmartUpgrade >= smartInterval) {
       this.lastSmartUpgrade = now;
       this.trySmartUpgrade();
     }
+    const orbitalInterval = this.prestige.orbitalIntervalSec;
     if (
       this.prestige.has('orbital_strike') &&
       this.prestige.purchasedCount >= 6 &&
-      now - this.lastOrbitalStrike >= 30
+      now - this.lastOrbitalStrike >= orbitalInterval
     ) {
       this.lastOrbitalStrike = now;
       this.triggerOrbitalStrike();
@@ -635,6 +812,7 @@ export class Game {
 
     this.updateBuildingUI();
     this.updateAbilitiesUI();
+    this.updateBoostButtons();
 
     if (!this.lastSaveTime || Date.now() - this.lastSaveTime > AUTOSAVE_MS) this.save();
 

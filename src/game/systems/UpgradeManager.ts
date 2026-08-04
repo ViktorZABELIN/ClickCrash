@@ -1,4 +1,10 @@
-import { BASE_CLICK_MONEY } from '../config/balance';
+import {
+  ABILITY_CD_REDUCTION_CAP,
+  ABILITY_CD_REDUCTION_PER_LEVEL,
+  ABILITY_POWER_PER_LEVEL,
+  BASE_CLICK_MONEY,
+  SCRAP_BONUS_PER_LEVEL,
+} from '../config/balance';
 import type { UpgradeId, UpgradeLevels } from '../types';
 import type { DamageManager } from './DamageManager';
 import type { EconomyManager } from './EconomyManager';
@@ -12,15 +18,20 @@ export interface UpgradeConfig {
   apply: () => void;
 }
 
+const EMPTY_UPGRADES = (): UpgradeLevels => ({
+  clickPower: 0,
+  clickMoney: 0,
+  drones: 0,
+  dronePower: 0,
+  critChance: 0,
+  critDamage: 0,
+  abilityPower: 0,
+  abilityCooldown: 0,
+  scrapBonus: 0,
+});
+
 export class UpgradeManager {
-  upgrades: UpgradeLevels = {
-    clickPower: 0,
-    clickMoney: 0,
-    drones: 0,
-    dronePower: 0,
-    critChance: 0,
-    critDamage: 0,
-  };
+  upgrades: UpgradeLevels = EMPTY_UPGRADES();
 
   constructor(
     private economy: EconomyManager,
@@ -70,6 +81,36 @@ export class UpgradeManager {
         },
       },
       {
+        id: 'abilityPower',
+        name: 'Сила способностей',
+        desc: '+5% силы ракеты, лазера и землетрясения',
+        level: this.upgrades.abilityPower,
+        price: 200 * Math.pow(1.85, this.upgrades.abilityPower),
+        apply: () => {
+          // читается из upgrades
+        },
+      },
+      {
+        id: 'abilityCooldown',
+        name: 'Перезарядка способностей',
+        desc: '−2% КД способностей (макс. −40%)',
+        level: this.upgrades.abilityCooldown,
+        price: 250 * Math.pow(1.9, this.upgrades.abilityCooldown),
+        apply: () => {
+          // читается из upgrades
+        },
+      },
+      {
+        id: 'scrapBonus',
+        name: 'Лом',
+        desc: '+5% денег за разрушение и пороги',
+        level: this.upgrades.scrapBonus,
+        price: 180 * Math.pow(1.8, this.upgrades.scrapBonus),
+        apply: () => {
+          // читается из upgrades
+        },
+      },
+      {
         id: 'critChance',
         name: 'Крит. шанс',
         desc: '+1% шанс крита',
@@ -102,18 +143,31 @@ export class UpgradeManager {
   }
 
   reset(): void {
-    this.upgrades = {
-      clickPower: 0,
-      clickMoney: 0,
-      drones: 0,
-      dronePower: 0,
-      critChance: 0,
-      critDamage: 0,
-    };
+    this.upgrades = EMPTY_UPGRADES();
   }
 
-  /** Деньги за один клик с учётом апгрейда. */
-  getClickMoney(): number {
-    return BASE_CLICK_MONEY + this.upgrades.clickMoney;
+  getClickMoney(boostMult = 1): number {
+    return (BASE_CLICK_MONEY + this.upgrades.clickMoney) * boostMult;
+  }
+
+  getAbilityCooldownMultiplier(): number {
+    const reduction = Math.min(
+      ABILITY_CD_REDUCTION_CAP,
+      ABILITY_CD_REDUCTION_PER_LEVEL * this.upgrades.abilityCooldown,
+    );
+    return 1 - reduction;
+  }
+
+  getAbilityPowerMultiplier(): number {
+    return 1 + ABILITY_POWER_PER_LEVEL * this.upgrades.abilityPower;
+  }
+
+  getScrapBonusMultiplier(): number {
+    return 1 + SCRAP_BONUS_PER_LEVEL * this.upgrades.scrapBonus;
+  }
+
+  cheapestUpgradePrice(): number {
+    const prices = this.getUpgradeConfig().map((u) => u.price);
+    return prices.length ? Math.min(...prices) : 50;
   }
 }

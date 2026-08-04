@@ -45,4 +45,27 @@ describe('PrestigeManager', () => {
     p.purchasedTech.push('offline_core');
     expect(p.canBuyTech('orbital_strike')).toBe(true);
   });
+
+  it('gates abilities branch by prestigeCount', () => {
+    const p = new PrestigeManager();
+    p.techPoints = 50;
+    expect(p.canBuyTech('ability_core')).toBe(false);
+    p.prestigeCount = 3;
+    expect(p.canBuyTech('ability_core')).toBe(true);
+  });
+
+  it('increments prestigeCount on applyPrestige', () => {
+    const p = new PrestigeManager();
+    p.applyPrestige(0);
+    expect(p.prestigeCount).toBe(1);
+  });
+
+  it('reports progress within the 500K segment', () => {
+    const p = new PrestigeManager();
+    expect(p.progressTowardNextPoint(1_400_000)).toEqual({
+      current: 400_000,
+      target: PRESTIGE_DIVISOR,
+    });
+    expect(p.calculateTech(1_400_000)).toBe(2);
+  });
 });

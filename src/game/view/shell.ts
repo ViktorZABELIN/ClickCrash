@@ -4,7 +4,15 @@ export interface GameDom {
   root: HTMLElement;
   moneyValue: HTMLElement;
   moneyDisplay: HTMLElement;
+  moneyAdBtn: HTMLButtonElement;
   techValue: HTMLElement;
+  boostClickPowerBtn: HTMLButtonElement;
+  boostClickMoneyBtn: HTMLButtonElement;
+  boostDronePowerBtn: HTMLButtonElement;
+  boostDroneArmyBtn: HTMLButtonElement;
+  prestigeAdModal: HTMLElement;
+  prestigeAdYesBtn: HTMLButtonElement;
+  prestigeAdNoBtn: HTMLButtonElement;
   sheetMoneyValue: HTMLElement;
   sheetTechValue: HTMLElement;
   totalEarned: HTMLElement;
@@ -46,10 +54,15 @@ export function mountShell(host: HTMLElement): GameDom {
   host.innerHTML = `
     <div id="app-shell" class="app-shell">
       <header class="top-bar">
-        <div id="moneyDisplay" class="money-display" title="Деньги">
-          ${ICON_MONEY}
-          <span id="moneyValue" class="stat-value">0</span>
-          <span class="visually-hidden">Деньги</span>
+        <div class="top-bar__money">
+          <div id="moneyDisplay" class="money-display" title="Деньги">
+            ${ICON_MONEY}
+            <span id="moneyValue" class="stat-value">0</span>
+            <span class="visually-hidden">Деньги</span>
+          </div>
+          <button id="moneyAdBtn" class="money-ad-btn" type="button" title="Деньги за рекламу" aria-label="Деньги за рекламу">
+            ▶+
+          </button>
         </div>
         <div class="top-bar__right">
           <div class="prestige-display" title="Очки технологий">
@@ -68,6 +81,21 @@ export function mountShell(host: HTMLElement): GameDom {
           </button>
         </div>
       </header>
+
+      <div class="boost-bar" aria-label="Бусты за рекламу">
+        <button id="boostClickPowerBtn" class="boost-btn" type="button" data-boost="boostClickPower">
+          ×10 клик
+        </button>
+        <button id="boostClickMoneyBtn" class="boost-btn" type="button" data-boost="boostClickMoney">
+          ×10 $ клик
+        </button>
+        <button id="boostDronePowerBtn" class="boost-btn" type="button" data-boost="boostDronePower">
+          ×10 дроны
+        </button>
+        <button id="boostDroneArmyBtn" class="boost-btn" type="button" data-boost="boostDroneArmy">
+          +100 дронов
+        </button>
+      </div>
 
       <section class="play-screen">
         <div class="building-header">
@@ -132,7 +160,7 @@ export function mountShell(host: HTMLElement): GameDom {
           <span class="amount-with-icon">${ICON_MONEY}<span id="totalEarned" class="amount-value">0</span></span>
         </div>
         <div class="progress-row">
-          <span>До перерождения</span>
+          <span>Перерождение</span>
           <span id="prestigeEarnedCounter" class="amount-range">0 / 500K</span>
         </div>
         <button id="prestigeBtn" class="prestige-btn" type="button" disabled>
@@ -257,6 +285,17 @@ export function mountShell(host: HTMLElement): GameDom {
         </div>
       </section>
 
+      <section id="prestigeAdModal" class="modal hidden" aria-modal="true" role="dialog" aria-labelledby="prestigeAdTitle">
+        <div class="modal-content">
+          <h2 id="prestigeAdTitle">Пожалуйста, посмотрите рекламу</h2>
+          <p>Это поможет развитию игры. Можно отказаться — перерождение всё равно произойдёт.</p>
+          <div class="modal-actions">
+            <button id="prestigeAdYesBtn" type="button">Да</button>
+            <button id="prestigeAdNoBtn" class="modal-btn-secondary" type="button">Отказаться</button>
+          </div>
+        </div>
+      </section>
+
       <section id="offlineModal" class="modal hidden" aria-modal="true" role="dialog">
         <div class="modal-content">
           <h2>Пока вас не было...</h2>
@@ -284,7 +323,15 @@ export function mountShell(host: HTMLElement): GameDom {
     root,
     moneyValue: requireEl(host, 'moneyValue'),
     moneyDisplay: requireEl(host, 'moneyDisplay'),
+    moneyAdBtn: requireEl(host, 'moneyAdBtn'),
     techValue: requireEl(host, 'techValue'),
+    boostClickPowerBtn: requireEl(host, 'boostClickPowerBtn'),
+    boostClickMoneyBtn: requireEl(host, 'boostClickMoneyBtn'),
+    boostDronePowerBtn: requireEl(host, 'boostDronePowerBtn'),
+    boostDroneArmyBtn: requireEl(host, 'boostDroneArmyBtn'),
+    prestigeAdModal: requireEl(host, 'prestigeAdModal'),
+    prestigeAdYesBtn: requireEl(host, 'prestigeAdYesBtn'),
+    prestigeAdNoBtn: requireEl(host, 'prestigeAdNoBtn'),
     sheetMoneyValue: requireEl(host, 'sheetMoneyValue'),
     sheetTechValue: requireEl(host, 'sheetTechValue'),
     totalEarned: requireEl(host, 'totalEarned'),

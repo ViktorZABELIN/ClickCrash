@@ -80,6 +80,18 @@ export const UPGRADE_ICONS = {
   critDamage: cardIcon(`
     <path d="M12 3.5 14.2 9.2 20.2 9.8 15.8 13.8 17.2 20 12 16.8 6.8 20 8.2 13.8 3.8 9.8 9.8 9.2 12 3.5Z" ${fillSoft} stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
   `),
+  abilityPower: cardIcon(`
+    <path d="M7 16.5 12 4.5 17 16.5H7Z" ${fillSoft} stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M9.5 12h5" ${stroke}/>
+  `),
+  abilityCooldown: cardIcon(`
+    <circle cx="12" cy="12" r="8" ${stroke}/>
+    <path d="M12 7.5v5l3.2 1.8" ${stroke}/>
+  `),
+  scrapBonus: cardIcon(`
+    <path d="M6.5 15.5 9 8.5 12 12.5 14.5 7.5 17.5 15.5Z" ${fillSoft} stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M5 18h14" ${stroke}/>
+  `),
 } as const;
 
 export const TECH_ICONS = {
@@ -147,6 +159,53 @@ export const TECH_ICONS = {
     <path d="M12 10.5v4.5M8.5 12.5 12 15l3.5-2.5" ${stroke}/>
     <path d="M6 19.2h12" ${stroke}/>
     <path d="M9 16.5 7.5 19.2M15 16.5 16.5 19.2" ${stroke}/>
+  `),
+  precision_demolition: cardIcon(`
+    <path d="M12 4.5 14 10h5l-4 3.2 1.5 5.3L12 15.2 7.5 18.5 9 13.2 5 10h5L12 4.5Z" ${fillSoft} stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+  `),
+  swarm_protocol: cardIcon(`
+    <rect x="4" y="10" width="5" height="3.5" rx="0.8" ${stroke}/>
+    <rect x="9.5" y="9" width="5" height="3.5" rx="0.8" ${fillSoft} stroke="currentColor" stroke-width="1.5"/>
+    <rect x="15" y="10" width="5" height="3.5" rx="0.8" ${stroke}/>
+  `),
+  bulk_contracts: cardIcon(`
+    <path d="M6 6.5h12v13H6z" ${stroke}/>
+    <path d="M9 10h6M9 13h6M9 16h4" ${stroke}/>
+  `),
+  overclock: cardIcon(`
+    <circle cx="12" cy="12" r="8" ${stroke}/>
+    <path d="M12 6.5v5.5l4 2.2" ${stroke}/>
+    <path d="M8 5.5 6.5 4M16 5.5 17.5 4" ${stroke}/>
+  `),
+  ability_core: cardIcon(`
+    <path d="M7 16.5 12 4.5 17 16.5H7Z" ${fillSoft} stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+  `),
+  rapid_reload: cardIcon(`
+    <circle cx="12" cy="12" r="8" ${stroke}/>
+    <path d="M12 7v5l3 1.6M8.2 6.2 6.8 4.8M15.8 6.2 17.2 4.8" ${stroke}/>
+  `),
+  shockwave: cardIcon(`
+    <path d="M4 14.5h3l1.2-3 2 6 1.8-8 1.6 5H20" ${stroke}/>
+  `),
+  deep_cache: cardIcon(`
+    <circle cx="12" cy="12" r="8" ${stroke}/>
+    <circle cx="12" cy="12" r="3" ${fillSoft} stroke="currentColor" stroke-width="1.5"/>
+  `),
+  efficient_idle: cardIcon(`
+    <path d="M6 16.5c2-6 4-9 6-11 2 2 4 5 6 11" ${stroke}/>
+    <path d="M8 16.5h8" ${stroke}/>
+  `),
+  auto_claim: cardIcon(`
+    <path d="M7 12h10l-1.5 6H8.5L7 12Z" ${fillSoft} stroke="currentColor" stroke-width="1.5"/>
+    <path d="M9 8.5h6v3.5H9z" ${stroke}/>
+  `),
+  prestige_amplifier: cardIcon(`
+    <path d="M12 3.8 14 9l5 .6-3.8 3.4 1 5L12 15.2 7.8 18l1-5L5 9.6 10 9 12 3.8Z" ${fillSoft} stroke="currentColor" stroke-width="1.4"/>
+  `),
+  orbital_barrage: cardIcon(`
+    <circle cx="8" cy="7" r="1.8" ${stroke}/>
+    <circle cx="16" cy="7" r="1.8" ${stroke}/>
+    <path d="M8 9v5M16 9v5M6 18h12" ${stroke}/>
   `),
 } as const;
 
