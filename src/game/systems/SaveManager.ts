@@ -101,4 +101,13 @@ export class SaveManager {
       lastSeen: Date.now(),
     };
   }
+
+  clear(): void {
+    try {
+      localStorage.removeItem(SAVE_KEY_V5);
+      localStorage.removeItem(SAVE_KEY_V4);
+    } catch {
+      // ignore
+    }
+  }
 }

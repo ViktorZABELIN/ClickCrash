@@ -1,6 +1,6 @@
-export type SheetId = 'upgrades' | 'tech' | 'help';
+export type SheetId = 'upgrades' | 'tech' | 'help' | 'settings';
 
-const SHEETS: SheetId[] = ['upgrades', 'tech', 'help'];
+const SHEETS: SheetId[] = ['upgrades', 'tech', 'help', 'settings'];
 
 function sheetElementId(id: SheetId): string {
   switch (id) {
@@ -10,6 +10,8 @@ function sheetElementId(id: SheetId): string {
       return 'sheetTech';
     case 'help':
       return 'sheetHelp';
+    case 'settings':
+      return 'sheetSettings';
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
@@ -25,6 +27,8 @@ function openButtonId(id: SheetId): string {
       return 'openTech';
     case 'help':
       return 'openHelp';
+    case 'settings':
+      return 'openSettings';
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
@@ -40,6 +44,8 @@ function closeButtonId(id: SheetId): string {
       return 'closeTech';
     case 'help':
       return 'closeHelp';
+    case 'settings':
+      return 'closeSettings';
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

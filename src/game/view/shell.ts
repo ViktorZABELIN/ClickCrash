@@ -26,6 +26,9 @@ export interface GameDom {
   upgradesDroneSummary: HTMLElement;
   upgradesList: HTMLElement;
   techTreeList: HTMLElement;
+  toggleSound: HTMLButtonElement;
+  toggleVibration: HTMLButtonElement;
+  wipeProgressBtn: HTMLButtonElement;
   offlineModal: HTMLElement;
   offlineDamage: HTMLElement;
   offlinePercent: HTMLElement;
@@ -56,6 +59,12 @@ export function mountShell(host: HTMLElement): GameDom {
           </div>
           <button id="openHelp" class="help-btn" type="button" title="Помощь и правила" aria-label="Помощь и правила">
             ?
+          </button>
+          <button id="openSettings" class="help-btn settings-btn" type="button" title="Настройки" aria-label="Настройки">
+            <svg class="settings-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M5.8 18.2l1.5-1.5M16.7 7.3l1.5-1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
           </button>
         </div>
       </header>
@@ -178,6 +187,35 @@ export function mountShell(host: HTMLElement): GameDom {
         </div>
       </section>
 
+      <section id="sheetSettings" class="sheet hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle">
+        <div class="sheet__header">
+          <h2 id="sheetSettingsTitle">Настройки</h2>
+          <button id="closeSettings" class="sheet__close" type="button">Закрыть</button>
+        </div>
+        <div class="sheet__body settings-body">
+          <div class="settings-brand">
+            <div class="settings-brand__title">ClickCrash</div>
+            <div class="settings-brand__creator">The Game Bay</div>
+          </div>
+
+          <div class="settings-row">
+            <span class="settings-row__label">Звук</span>
+            <button id="toggleSound" class="settings-toggle" type="button" aria-pressed="true">Вкл</button>
+          </div>
+          <div class="settings-row">
+            <span class="settings-row__label">Вибрация</span>
+            <button id="toggleVibration" class="settings-toggle" type="button" aria-pressed="true">Вкл</button>
+          </div>
+
+          <div class="settings-danger">
+            <button id="wipeProgressBtn" class="settings-danger-btn" type="button">
+              Удалить весь прогресс
+            </button>
+            <p class="settings-danger__hint">Сбросит сохранение игры. Настройки звука и вибрации останутся.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="sheetHelp" class="sheet hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetHelpTitle">
         <div class="sheet__header">
           <h2 id="sheetHelpTitle">Помощь и правила</h2>
@@ -268,6 +306,9 @@ export function mountShell(host: HTMLElement): GameDom {
     upgradesDroneSummary: requireEl(host, 'upgradesDroneSummary'),
     upgradesList: requireEl(host, 'upgradesList'),
     techTreeList: requireEl(host, 'techTreeList'),
+    toggleSound: requireEl(host, 'toggleSound'),
+    toggleVibration: requireEl(host, 'toggleVibration'),
+    wipeProgressBtn: requireEl(host, 'wipeProgressBtn'),
     offlineModal: requireEl(host, 'offlineModal'),
     offlineDamage: requireEl(host, 'offlineDamage'),
     offlinePercent: requireEl(host, 'offlinePercent'),

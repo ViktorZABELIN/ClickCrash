@@ -7,8 +7,10 @@ import { EconomyManager } from './systems/EconomyManager';
 import { formatNumber } from './systems/format';
 import { IdleManager } from './systems/IdleManager';
 import { calculateOffline } from './systems/OfflineCalculator';
+import { Feedback } from './systems/Feedback';
 import { PrestigeManager } from './systems/PrestigeManager';
 import { SaveManager } from './systems/SaveManager';
+import { SettingsManager } from './systems/SettingsManager';
 import { UpgradeManager } from './systems/UpgradeManager';
 import type { AbilityId, Building, UpgradeId } from './types';
 import { getBuildingMarkup } from './view/buildingsSvg';
@@ -30,6 +32,8 @@ export class Game {
   private buildingManager: BuildingManager;
   private idleManager: IdleManager;
   private saveManager = new SaveManager();
+  private settings = new SettingsManager();
+  private feedback: Feedback;
   private vfx: Vfx;
 
   private supportDroneUntil = 0;
@@ -54,6 +58,8 @@ export class Game {
   };
 
   constructor(private dom: GameDom) {
+    this.settings.load();
+    this.feedback = new Feedback(this.settings);
     this.vfx = new Vfx(dom);
     this.buildingManager = new BuildingManager(
       (b, m) => this.onBuildingDestroyed(b, m),
@@ -67,6 +73,8 @@ export class Game {
     );
 
     this.bindInput();
+    this.bindSettingsUi();
+    this.syncSettingsUi();
     this.load();
     this.renderUpgrades();
     this.renderTechTree();
@@ -398,6 +406,7 @@ export class Game {
     }
 
     data.remaining = now + data.baseCd;
+    this.feedback.ability();
     this.updateBuildingUI();
     this.updateAbilitiesUI();
   }
@@ -461,6 +470,7 @@ export class Game {
         this.supportDroneUntil = performance.now() / 1000 + 20;
       }
       const { dmg, isCrit } = this.damageManager.rollClickDamage();
+      this.feedback.click();
       this.vfx.showHitFlash(e.clientX, e.clientY);
       this.buildingManager.damage(dmg);
       this.grantClickMoney(e.clientX, e.clientY);
@@ -475,6 +485,42 @@ export class Game {
     this.on(this.dom.laserBtn, 'click', () => this.triggerAbility('laser'));
     this.on(this.dom.prestigeBtn, 'click', () => this.doPrestige());
     this.on(this.dom.offlineOkBtn, 'click', () => this.claimOffline());
+  }
+
+  private syncSettingsUi(): void {
+    this.applyToggleButton(this.dom.toggleSound, this.settings.sound);
+    this.applyToggleButton(this.dom.toggleVibration, this.settings.vibration);
+  }
+
+  private applyToggleButton(btn: HTMLButtonElement, enabled: boolean): void {
+    btn.textContent = enabled ? 'Вкл' : 'Выкл';
+    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    btn.classList.toggle('settings-toggle--on', enabled);
+    btn.classList.toggle('settings-toggle--off', !enabled);
+  }
+
+  private bindSettingsUi(): void {
+    this.on(this.dom.toggleSound, 'click', () => {
+      this.settings.setSound(!this.settings.sound);
+      this.syncSettingsUi();
+      this.feedback.uiToggle();
+    });
+    this.on(this.dom.toggleVibration, 'click', () => {
+      this.settings.setVibration(!this.settings.vibration);
+      this.syncSettingsUi();
+      this.feedback.uiToggle();
+    });
+    this.on(this.dom.wipeProgressBtn, 'click', () => this.wipeProgress());
+  }
+
+  private wipeProgress(): void {
+    const ok = window.confirm(
+      'Удалить весь прогресс? Деньги, здания, апгрейды и технологии будут сброшены. Это нельзя отменить.',
+    );
+    if (!ok) return;
+    this.feedback.danger();
+    this.saveManager.clear();
+    window.location.reload();
   }
 
   private doPrestige(): void {

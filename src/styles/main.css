@@ -100,6 +100,114 @@ body {
   transform: translateY(1px);
 }
 
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.settings-btn__icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-brand {
+  padding: 16px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 181, 71, 0.28);
+  background: rgba(255, 181, 71, 0.08);
+  text-align: center;
+}
+
+.settings-brand__title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.settings-brand__creator {
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(10, 14, 30, 0.98);
+}
+
+.settings-row__label {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.settings-toggle {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 181, 71, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.settings-toggle--off {
+  border-color: var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+}
+
+.settings-danger {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settings-danger-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 75, 106, 0.55);
+  background: rgba(255, 75, 106, 0.12);
+  color: var(--danger);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.settings-danger-btn:active {
+  transform: translateY(1px);
+}
+
+.settings-danger__hint {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
 .help-body {
   display: flex;
   flex-direction: column;
