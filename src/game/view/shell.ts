@@ -1,4 +1,4 @@
-import { ICON_MONEY, ICON_TECH } from './icons';
+import { ABILITY_ICONS, ICON_DRONE, ICON_MONEY, ICON_TECH } from './icons';
 
 export interface GameDom {
   root: HTMLElement;
@@ -13,7 +13,7 @@ export interface GameDom {
   hpText: HTMLElement;
   hpBar: HTMLElement;
   buildingArea: HTMLElement;
-  buildingBlocks: HTMLElement;
+  buildingVisual: HTMLElement;
   debrisLayer: HTMLElement;
   floatingTexts: HTMLElement;
   rocketBtn: HTMLButtonElement;
@@ -22,6 +22,8 @@ export interface GameDom {
   prestigeBtn: HTMLButtonElement;
   prestigeEarnedCounter: HTMLElement;
   progressBuildingIndex: HTMLElement;
+  droneStatsValue: HTMLElement;
+  upgradesDroneSummary: HTMLElement;
   upgradesList: HTMLElement;
   techTreeList: HTMLElement;
   offlineModal: HTMLElement;
@@ -76,7 +78,7 @@ export function mountShell(host: HTMLElement): GameDom {
         </div>
         <div class="play-stage">
           <div id="buildingArea" class="building-area">
-            <div id="buildingBlocks" class="building-blocks"></div>
+            <div id="buildingVisual" class="building-visual-host"></div>
             <div id="debrisLayer" class="debris-layer" aria-hidden="true"></div>
           </div>
           <div id="floatingTexts" class="floating-text-layer"></div>
@@ -84,17 +86,26 @@ export function mountShell(host: HTMLElement): GameDom {
       </section>
 
       <aside class="abilities-panel" aria-label="Способности">
-        <button class="ability-btn" id="rocketBtn" type="button" title="−10% ОЗ">
-          <span class="ability-name">Ракета</span>
-          <span class="cooldown">Готово</span>
+        <button class="ability-btn ability-btn--ready" id="rocketBtn" type="button" title="−10% ОЗ">
+          ${ABILITY_ICONS.rocket}
+          <span class="ability-text">
+            <span class="ability-name">Ракета</span>
+            <span class="cooldown">Готово</span>
+          </span>
         </button>
-        <button class="ability-btn" id="quakeBtn" type="button" title="×2 урон на 5 с">
-          <span class="ability-name">Землетрясение</span>
-          <span class="cooldown">Готово</span>
+        <button class="ability-btn ability-btn--ready" id="quakeBtn" type="button" title="×2 урон на 5 с">
+          ${ABILITY_ICONS.quake}
+          <span class="ability-text">
+            <span class="ability-name">Землетрясение</span>
+            <span class="cooldown">Готово</span>
+          </span>
         </button>
-        <button class="ability-btn" id="laserBtn" type="button" title="−15% ОЗ">
-          <span class="ability-name">Лазер</span>
-          <span class="cooldown">Готово</span>
+        <button class="ability-btn ability-btn--ready" id="laserBtn" type="button" title="−15% ОЗ">
+          ${ABILITY_ICONS.laser}
+          <span class="ability-text">
+            <span class="ability-name">Лазер</span>
+            <span class="cooldown">Готово</span>
+          </span>
         </button>
       </aside>
 
@@ -102,6 +113,10 @@ export function mountShell(host: HTMLElement): GameDom {
         <div class="progress-row">
           <span>Здание</span>
           <span id="progressBuildingIndex">1 / 9+</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label-with-icon">${ICON_DRONE}<span>Дроны</span></span>
+          <span id="droneStatsValue">0 × сила 1 · 0/с</span>
         </div>
         <div class="progress-row">
           <span>Всего заработано</span>
@@ -137,6 +152,10 @@ export function mountShell(host: HTMLElement): GameDom {
           <button id="closeUpgrades" class="sheet__close" type="button">Закрыть</button>
         </div>
         <div class="sheet__body">
+          <div id="upgradesDroneSummary" class="drone-summary" aria-live="polite">
+            <span class="drone-summary__label">${ICON_DRONE}<span>Дроны</span></span>
+            <span class="drone-summary__value">0 × сила 1 · 0/с</span>
+          </div>
           <div id="upgradesList" class="upgrades-list"></div>
         </div>
       </section>
@@ -236,7 +255,7 @@ export function mountShell(host: HTMLElement): GameDom {
     hpText: requireEl(host, 'hpText'),
     hpBar: requireEl(host, 'hpBar'),
     buildingArea: requireEl(host, 'buildingArea'),
-    buildingBlocks: requireEl(host, 'buildingBlocks'),
+    buildingVisual: requireEl(host, 'buildingVisual'),
     debrisLayer: requireEl(host, 'debrisLayer'),
     floatingTexts: requireEl(host, 'floatingTexts'),
     rocketBtn: requireEl(host, 'rocketBtn'),
@@ -245,6 +264,8 @@ export function mountShell(host: HTMLElement): GameDom {
     prestigeBtn: requireEl(host, 'prestigeBtn'),
     prestigeEarnedCounter: requireEl(host, 'prestigeEarnedCounter'),
     progressBuildingIndex: requireEl(host, 'progressBuildingIndex'),
+    droneStatsValue: requireEl(host, 'droneStatsValue'),
+    upgradesDroneSummary: requireEl(host, 'upgradesDroneSummary'),
     upgradesList: requireEl(host, 'upgradesList'),
     techTreeList: requireEl(host, 'techTreeList'),
     offlineModal: requireEl(host, 'offlineModal'),

@@ -11,7 +11,8 @@ import { PrestigeManager } from './systems/PrestigeManager';
 import { SaveManager } from './systems/SaveManager';
 import { UpgradeManager } from './systems/UpgradeManager';
 import type { AbilityId, Building, UpgradeId } from './types';
-import { withMoneyIcon, withTechIcon } from './view/icons';
+import { getBuildingMarkup } from './view/buildingsSvg';
+import { getTechIcon, getUpgradeIcon, withMoneyIcon, withTechIcon } from './view/icons';
 import type { GameDom } from './view/shell';
 import { Vfx } from './view/Vfx';
 
@@ -39,6 +40,8 @@ export class Game {
   private lastSaveTime = 0;
   private totalOfflineReward = 0;
   private lastDecile = 10;
+  private lastBuildingIndex = -1;
+  private lastDroneStatsText = '';
   private lastDisplayedMoney = 0;
   private rafId = 0;
   private disposed = false;
@@ -63,7 +66,6 @@ export class Game {
       () => this.getDroneDamageForTick(),
     );
 
-    this.initBlocks();
     this.bindInput();
     this.load();
     this.renderUpgrades();
@@ -134,16 +136,14 @@ export class Game {
     this.updateAbilitiesUI();
   }
 
-  private initBlocks(): void {
-    this.dom.buildingBlocks.innerHTML = '';
-    for (let i = 0; i < BLOCKS_COUNT; i++) {
-      const div = document.createElement('div');
-      div.className = 'building-block';
-      this.dom.buildingBlocks.appendChild(div);
+  private updateBuildingVisual(): void {
+    const index = this.buildingManager.currentIndex;
+    if (index !== this.lastBuildingIndex) {
+      this.lastBuildingIndex = index;
+      this.dom.buildingVisual.innerHTML = getBuildingMarkup(index);
+      this.lastDecile = 10;
     }
-  }
 
-  private updateBlocks(): void {
     const fraction = this.buildingManager.getHpFraction();
     const destroyedBlocks = Math.round((1 - fraction) * BLOCKS_COUNT);
     const decile = Math.min(10, Math.floor(fraction * 10));
@@ -161,16 +161,6 @@ export class Game {
     const state = this.buildingManager.getDamageState();
     this.dom.buildingArea.classList.remove('state-0', 'state-1', 'state-2', 'state-3', 'state-4');
     this.dom.buildingArea.classList.add('state-' + state);
-
-    const children = this.dom.buildingBlocks.children;
-    for (let i = 0; i < children.length; i++) {
-      const block = children[i] as HTMLElement;
-      block.classList.toggle('broken', i < destroyedBlocks);
-      block.classList.toggle(
-        'damaged',
-        !(i < destroyedBlocks) && this.buildingManager.damagedBlockIndices.has(i),
-      );
-    }
   }
 
   private updateTopBar(isBigReward = false): void {
@@ -198,6 +188,23 @@ export class Game {
     });
 
     this.updatePrestigeUI();
+    this.updateDroneStatsUI();
+  }
+
+  private formatDroneStatsText(): string {
+    const count = this.damageManager.droneCount;
+    const power = this.damageManager.dronePower;
+    const dps = this.damageManager.droneDamagePerSecond;
+    return `${count} × сила ${formatNumber(power)} · ${formatNumber(dps)}/с`;
+  }
+
+  private updateDroneStatsUI(): void {
+    const text = this.formatDroneStatsText();
+    if (text === this.lastDroneStatsText) return;
+    this.lastDroneStatsText = text;
+    this.dom.droneStatsValue.textContent = text;
+    const summaryValue = this.dom.upgradesDroneSummary.querySelector('.drone-summary__value');
+    if (summaryValue) summaryValue.textContent = text;
   }
 
   private updateBuildingUI(): void {
@@ -208,7 +215,8 @@ export class Game {
     this.dom.progressBuildingIndex.textContent = progress;
     this.dom.hpText.textContent = `${Math.floor(this.buildingManager.currentHp)} / ${b.maxHp}`;
     this.dom.hpBar.style.width = `${100 * this.buildingManager.getHpFraction()}%`;
-    this.updateBlocks();
+    this.updateBuildingVisual();
+    this.updateDroneStatsUI();
   }
 
   private updatePrestigeUI(): void {
@@ -252,20 +260,24 @@ export class Game {
           }
         }
 
+        const techIcon = getTechIcon(node.id);
         card.innerHTML = `
-          <div class="tech-card-header">
-            <span class="tech-name">${node.name}</span>
-            <span class="tech-status">${bought ? 'Куплено' : ''}</span>
-          </div>
-          <div class="tech-desc">${node.desc}</div>
-          ${lockNote}
-          <div class="tech-footer">
-            <div class="tech-cost">${withTechIcon(String(node.cost))}</div>
-            ${
-              bought
-                ? '<span class="tech-bought-mark">✓</span>'
-                : `<button class="tech-btn" data-id="${node.id}" ${canBuy ? '' : 'disabled'} type="button">Купить</button>`
-            }
+          ${techIcon}
+          <div class="shop-card__body">
+            <div class="tech-card-header">
+              <span class="tech-name">${node.name}</span>
+              <span class="tech-status">${bought ? 'Куплено' : ''}</span>
+            </div>
+            <div class="tech-desc">${node.desc}</div>
+            ${lockNote}
+            <div class="tech-footer">
+              <div class="tech-cost">${withTechIcon(String(node.cost))}</div>
+              ${
+                bought
+                  ? '<span class="tech-bought-mark">✓</span>'
+                  : `<button class="tech-btn" data-id="${node.id}" ${canBuy ? '' : 'disabled'} type="button">Купить</button>`
+              }
+            </div>
           </div>
         `;
         if (!bought) {
@@ -286,21 +298,38 @@ export class Game {
     }
   }
 
+  private upgradeDescWithStats(cfg: { id: UpgradeId; desc: string }): string {
+    const count = this.damageManager.droneCount;
+    const power = this.damageManager.dronePower;
+    const dps = formatNumber(this.damageManager.droneDamagePerSecond);
+    if (cfg.id === 'drones') {
+      return `${cfg.desc}. Сейчас: ${count} дронов · ${dps}/с`;
+    }
+    if (cfg.id === 'dronePower') {
+      return `${cfg.desc}. Сейчас: сила ${formatNumber(power)} · ${dps}/с`;
+    }
+    return cfg.desc;
+  }
+
   private renderUpgrades(): void {
     const configs = this.upgradeManager.getUpgradeConfig();
     this.dom.upgradesList.innerHTML = '';
+    this.updateDroneStatsUI();
     for (const cfg of configs) {
       const card = document.createElement('div');
       card.className = 'upgrade-card';
       card.innerHTML = `
-        <div class="upgrade-header">
-          <div class="upgrade-name">${cfg.name}</div>
-          <div class="upgrade-level">Ур. ${cfg.level}</div>
-        </div>
-        <div class="upgrade-desc">${cfg.desc}</div>
-        <div class="upgrade-footer">
-          <div class="upgrade-price">${withMoneyIcon(formatNumber(cfg.price))}</div>
-          <button class="upgrade-btn" data-id="${cfg.id}" type="button">Купить</button>
+        ${getUpgradeIcon(cfg.id)}
+        <div class="shop-card__body">
+          <div class="upgrade-header">
+            <div class="upgrade-name">${cfg.name}</div>
+            <div class="upgrade-level">Ур. ${cfg.level}</div>
+          </div>
+          <div class="upgrade-desc">${this.upgradeDescWithStats(cfg)}</div>
+          <div class="upgrade-footer">
+            <div class="upgrade-price">${withMoneyIcon(formatNumber(cfg.price))}</div>
+            <button class="upgrade-btn" data-id="${cfg.id}" type="button">Купить</button>
+          </div>
         </div>
       `;
       const btn = card.querySelector<HTMLButtonElement>('.upgrade-btn');
@@ -334,9 +363,11 @@ export class Game {
         if (remaining <= 0) {
           cdSpan.textContent = 'Готово';
           btn.disabled = false;
+          btn.classList.add('ability-btn--ready');
         } else {
           cdSpan.textContent = `${Math.ceil(remaining)}с`;
           btn.disabled = true;
+          btn.classList.remove('ability-btn--ready');
         }
       }
     }

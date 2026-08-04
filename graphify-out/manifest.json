@@ -10,8 +10,8 @@
     "semantic_hash": ""
   },
   "src/game/Game.ts": {
-    "mtime": 1785850426.5890684,
-    "ast_hash": "e404850841712c9df114b32bf0378a1c",
+    "mtime": 1785852955.5655744,
+    "ast_hash": "12e16ce8430767f0dfd9707f5ae5b0d8",
     "semantic_hash": ""
   },
   "src/game/config/balance.ts": {
@@ -115,8 +115,8 @@
     "semantic_hash": ""
   },
   "src/game/view/shell.ts": {
-    "mtime": 1785850637.4899516,
-    "ast_hash": "7634b64fe8a33493a2790d71bda7cf41",
+    "mtime": 1785852960.9649441,
+    "ast_hash": "940ddc5ce03193b94569013d725daca3",
     "semantic_hash": ""
   },
   "src/main.ts": {
@@ -170,8 +170,13 @@
     "semantic_hash": ""
   },
   "src/game/view/icons.ts": {
-    "mtime": 1785850322.2583704,
-    "ast_hash": "14265d05fc83e1e9a927eebed69cb0a5",
+    "mtime": 1785851973.4778361,
+    "ast_hash": "e305c456072454cca37e9106abe452eb",
+    "semantic_hash": ""
+  },
+  "src/game/view/buildingsSvg.ts": {
+    "mtime": 1785852326.3101072,
+    "ast_hash": "908e6e695e6213bcf33ffbccd5250a06",
     "semantic_hash": ""
   }
 }
