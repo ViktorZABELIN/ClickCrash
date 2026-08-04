@@ -1,8 +1,12 @@
+import { ICON_MONEY, ICON_TECH } from './icons';
+
 export interface GameDom {
   root: HTMLElement;
   moneyValue: HTMLElement;
   moneyDisplay: HTMLElement;
   techValue: HTMLElement;
+  sheetMoneyValue: HTMLElement;
+  sheetTechValue: HTMLElement;
   totalEarned: HTMLElement;
   buildingName: HTMLElement;
   buildingIndex: HTMLElement;
@@ -17,6 +21,7 @@ export interface GameDom {
   laserBtn: HTMLButtonElement;
   prestigeBtn: HTMLButtonElement;
   prestigeEarnedCounter: HTMLElement;
+  progressBuildingIndex: HTMLElement;
   upgradesList: HTMLElement;
   techTreeList: HTMLElement;
   offlineModal: HTMLElement;
@@ -34,93 +39,168 @@ function requireEl<T extends HTMLElement>(root: ParentNode, id: string): T {
 
 export function mountShell(host: HTMLElement): GameDom {
   host.innerHTML = `
-    <div id="app-shell">
+    <div id="app-shell" class="app-shell">
       <header class="top-bar">
-        <div id="moneyDisplay" class="money-display">
-          Деньги: <span id="moneyValue">0</span>
+        <div id="moneyDisplay" class="money-display" title="Деньги">
+          ${ICON_MONEY}
+          <span id="moneyValue" class="stat-value">0</span>
+          <span class="visually-hidden">Деньги</span>
         </div>
-        <div class="prestige-display">
-          Технологии: <span id="techValue">0</span>
+        <div class="top-bar__right">
+          <div class="prestige-display" title="Очки технологий">
+            ${ICON_TECH}
+            <span id="techValue" class="stat-value">0</span>
+            <span class="visually-hidden">Очки технологий</span>
+          </div>
+          <button id="openHelp" class="help-btn" type="button" title="Помощь и правила" aria-label="Помощь и правила">
+            ?
+          </button>
         </div>
       </header>
 
-      <main class="main-layout">
-        <aside class="abilities-panel">
-          <h2>Способности</h2>
-          <button class="ability-btn" id="rocketBtn" type="button">
-            Ракета
-            <br />
-            <span class="ability-desc">−10% ОЗ</span>
-            <br />
-            <span class="cooldown">Готово</span>
-          </button>
-          <button class="ability-btn" id="quakeBtn" type="button">
-            Землетрясение
-            <br />
-            <span class="ability-desc">×2 урон на 5 с</span>
-            <br />
-            <span class="cooldown">Готово</span>
-          </button>
-          <button class="ability-btn" id="laserBtn" type="button">
-            Лазер
-            <br />
-            <span class="ability-desc">−15% ОЗ</span>
-            <br />
-            <span class="cooldown">Готово</span>
-          </button>
-        </aside>
-
-        <section class="center-area">
-          <div class="building-header">
+      <section class="play-screen">
+        <div class="building-header">
+          <div class="building-title-row">
             <h1 id="buildingName">Сарай</h1>
-            <div class="hp-display">
-              ОЗ:
-              <span id="hpText">0 / 0</span>
-            </div>
+            <span id="buildingIndex" class="building-index">1 / 9+</span>
           </div>
-          <div class="hp-bar-wrapper">
-            <div class="hp-bar-bg">
-              <div id="hpBar" class="hp-bar-fill"></div>
-            </div>
+          <div class="hp-display">
+            ОЗ:
+            <span id="hpText">0 / 0</span>
           </div>
+        </div>
+        <div class="hp-bar-wrapper">
+          <div class="hp-bar-bg">
+            <div id="hpBar" class="hp-bar-fill"></div>
+          </div>
+        </div>
+        <div class="play-stage">
           <div id="buildingArea" class="building-area">
             <div id="buildingBlocks" class="building-blocks"></div>
             <div id="debrisLayer" class="debris-layer" aria-hidden="true"></div>
           </div>
           <div id="floatingTexts" class="floating-text-layer"></div>
-        </section>
-
-        <aside class="progress-panel">
-          <h2>Прогресс</h2>
-          <div class="progress-row">
-            <span>Здание:</span>
-            <span id="buildingIndex"></span>
-          </div>
-          <div class="progress-row">
-            <span>Всего заработано:</span>
-            <span id="totalEarned">0</span>
-          </div>
-          <div class="progress-row">
-            <span>Заработано:</span>
-            <span id="prestigeEarnedCounter">0 / 500K</span>
-          </div>
-          <button id="prestigeBtn" class="prestige-btn" type="button" disabled>
-            Перерождение
-          </button>
-        </aside>
-      </main>
-
-      <section class="tech-section">
-        <h2>Дерево технологий</h2>
-        <div id="techTreeList" class="tech-tree-list"></div>
+        </div>
       </section>
 
-      <section class="upgrades-section">
-        <h2>Апгрейды</h2>
-        <div id="upgradesList" class="upgrades-list"></div>
+      <aside class="abilities-panel" aria-label="Способности">
+        <button class="ability-btn" id="rocketBtn" type="button" title="−10% ОЗ">
+          <span class="ability-name">Ракета</span>
+          <span class="cooldown">Готово</span>
+        </button>
+        <button class="ability-btn" id="quakeBtn" type="button" title="×2 урон на 5 с">
+          <span class="ability-name">Землетрясение</span>
+          <span class="cooldown">Готово</span>
+        </button>
+        <button class="ability-btn" id="laserBtn" type="button" title="−15% ОЗ">
+          <span class="ability-name">Лазер</span>
+          <span class="cooldown">Готово</span>
+        </button>
+      </aside>
+
+      <section class="progress-panel" aria-label="Прогресс">
+        <div class="progress-row">
+          <span>Здание</span>
+          <span id="progressBuildingIndex">1 / 9+</span>
+        </div>
+        <div class="progress-row">
+          <span>Всего заработано</span>
+          <span class="amount-with-icon">${ICON_MONEY}<span id="totalEarned" class="amount-value">0</span></span>
+        </div>
+        <div class="progress-row">
+          <span>До перерождения</span>
+          <span id="prestigeEarnedCounter" class="amount-range">0 / 500K</span>
+        </div>
+        <button id="prestigeBtn" class="prestige-btn" type="button" disabled>
+          Перерождение
+        </button>
       </section>
 
-      <section id="offlineModal" class="modal hidden">
+      <nav class="bottom-nav" aria-label="Магазины">
+        <button id="openUpgrades" class="bottom-nav__btn" type="button">
+          ${ICON_MONEY}
+          <span>Апгрейды</span>
+        </button>
+        <button id="openTech" class="bottom-nav__btn" type="button">
+          ${ICON_TECH}
+          <span>Тех</span>
+        </button>
+      </nav>
+
+      <section id="sheetUpgrades" class="sheet hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetUpgradesTitle">
+        <div class="sheet__header">
+          <h2 id="sheetUpgradesTitle">Апгрейды</h2>
+          <div class="sheet__balance amount-with-icon" title="Деньги">
+            ${ICON_MONEY}
+            <span id="sheetMoneyValue" class="amount-value">0</span>
+          </div>
+          <button id="closeUpgrades" class="sheet__close" type="button">Закрыть</button>
+        </div>
+        <div class="sheet__body">
+          <div id="upgradesList" class="upgrades-list"></div>
+        </div>
+      </section>
+
+      <section id="sheetTech" class="sheet hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetTechTitle">
+        <div class="sheet__header">
+          <h2 id="sheetTechTitle">Технологии</h2>
+          <div class="sheet__balance amount-with-icon" title="Очки технологий">
+            ${ICON_TECH}
+            <span id="sheetTechValue" class="amount-value">0</span>
+          </div>
+          <button id="closeTech" class="sheet__close" type="button">Закрыть</button>
+        </div>
+        <div class="sheet__body">
+          <p class="sheet-help">
+            ${ICON_TECH}
+            <span>Очки технологий даёт <strong>Перерождение</strong>. Тратьте их здесь на постоянные улучшения.</span>
+          </p>
+          <div id="techTreeList" class="tech-tree-list"></div>
+        </div>
+      </section>
+
+      <section id="sheetHelp" class="sheet hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sheetHelpTitle">
+        <div class="sheet__header">
+          <h2 id="sheetHelpTitle">Помощь и правила</h2>
+          <button id="closeHelp" class="sheet__close" type="button">Закрыть</button>
+        </div>
+        <div class="sheet__body help-body">
+          <article class="help-block">
+            <h3>Цель</h3>
+            <p>Разрушайте здания кликами и дронами, зарабатывайте деньги, качайте апгрейды и открывайте постоянные технологии через перерождение.</p>
+          </article>
+          <article class="help-block">
+            <h3>Клик и деньги</h3>
+            <p>Каждый клик наносит урон и даёт деньги. Апгрейд «Деньги за клик» усиливает доход с клика. За полное разрушение здания тоже дают крупную награду.</p>
+          </article>
+          <article class="help-block">
+            <h3>Способности</h3>
+            <p><strong>Ракета</strong> — −10% ОЗ. <strong>Землетрясение</strong> — ×2 урон на 5 с. <strong>Лазер</strong> — −15% ОЗ. После использования идёт перезарядка.</p>
+          </article>
+          <article class="help-block">
+            <h3>Апгрейды</h3>
+            <p>Покупаются за деньги и действуют только в текущем забеге: сила клика, деньги за клик, дроны, криты. После перерождения сбрасываются.</p>
+          </article>
+          <article class="help-block">
+            <h3>Дроны</h3>
+            <p>Автоматически бьют здание раз в секунду. Чем больше дронов и их мощности — тем быстрее idle-прогресс.</p>
+          </article>
+          <article class="help-block">
+            <h3>Перерождение</h3>
+            <p>Доступно с <strong>Цитадели</strong> или при <strong>2M</strong> заработанного. Сбрасывает деньги, апгрейды и здание, но даёт очки технологий: каждые <strong>500K</strong> заработанного = <strong>1 очко</strong> (1.5M → 3 очка).</p>
+          </article>
+          <article class="help-block">
+            <h3>Технологии</h3>
+            <p>Покупаются за очки технологий и сохраняются между забегами. В ветках есть требования — сначала предыдущая технология.</p>
+          </article>
+          <article class="help-block">
+            <h3>Оффлайн</h3>
+            <p>Без технологии «Оффлайн-ядро» прогресса вне игры нет. С ней дроны работают оффлайн с эффективностью 70%, максимум 3 часа. Награду нужно забрать в окне.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="offlineModal" class="modal hidden" aria-modal="true" role="dialog">
         <div class="modal-content">
           <h2>Пока вас не было...</h2>
           <p>
@@ -130,9 +210,9 @@ export function mountShell(host: HTMLElement): GameDom {
             <strong><span id="offlinePercent">0</span>%</strong>
             здания.
           </p>
-          <p>
+          <p class="offline-reward-line">
             Награда:
-            <strong><span id="offlineReward">0</span></strong>
+            <strong class="amount-with-icon">${ICON_MONEY}<span id="offlineReward" class="amount-value">0</span></strong>
           </p>
           <div class="modal-actions">
             <button id="offlineOkBtn" type="button">Забрать</button>
@@ -148,6 +228,8 @@ export function mountShell(host: HTMLElement): GameDom {
     moneyValue: requireEl(host, 'moneyValue'),
     moneyDisplay: requireEl(host, 'moneyDisplay'),
     techValue: requireEl(host, 'techValue'),
+    sheetMoneyValue: requireEl(host, 'sheetMoneyValue'),
+    sheetTechValue: requireEl(host, 'sheetTechValue'),
     totalEarned: requireEl(host, 'totalEarned'),
     buildingName: requireEl(host, 'buildingName'),
     buildingIndex: requireEl(host, 'buildingIndex'),
@@ -162,6 +244,7 @@ export function mountShell(host: HTMLElement): GameDom {
     laserBtn: requireEl(host, 'laserBtn'),
     prestigeBtn: requireEl(host, 'prestigeBtn'),
     prestigeEarnedCounter: requireEl(host, 'prestigeEarnedCounter'),
+    progressBuildingIndex: requireEl(host, 'progressBuildingIndex'),
     upgradesList: requireEl(host, 'upgradesList'),
     techTreeList: requireEl(host, 'techTreeList'),
     offlineModal: requireEl(host, 'offlineModal'),

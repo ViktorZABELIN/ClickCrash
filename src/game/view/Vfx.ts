@@ -1,3 +1,4 @@
+import { withMoneyIcon } from './icons';
 import type { GameDom } from './shell';
 
 export class Vfx {
@@ -68,7 +69,7 @@ export class Vfx {
   showFloatingMoney(amount: number, clientX: number | null, clientY: number | null): void {
     const el = document.createElement('div');
     el.className = 'floating-text floating-text--money';
-    el.textContent = '+' + Math.floor(amount);
+    el.innerHTML = '+' + withMoneyIcon(String(Math.floor(amount)));
     const rect = this.dom.buildingArea.getBoundingClientRect();
     const x =
       clientX != null

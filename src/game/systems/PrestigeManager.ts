@@ -18,8 +18,9 @@ export class PrestigeManager {
     );
   }
 
+  /** Каждые PRESTIGE_DIVISOR заработанных = 1 очко (линейно). */
   calculateTech(totalEarned: number): number {
-    return Math.floor(Math.sqrt(totalEarned / PRESTIGE_DIVISOR));
+    return Math.floor(totalEarned / PRESTIGE_DIVISOR);
   }
 
   applyPrestige(totalEarned: number): number {
@@ -72,6 +73,6 @@ export class PrestigeManager {
 
   nextThresholdEarned(totalEarned: number): number {
     const currentPoints = this.calculateTech(totalEarned);
-    return (currentPoints + 1) ** 2 * PRESTIGE_DIVISOR;
+    return (currentPoints + 1) * PRESTIGE_DIVISOR;
   }
 }

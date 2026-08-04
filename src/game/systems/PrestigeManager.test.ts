@@ -14,11 +14,13 @@ describe('PrestigeManager', () => {
     expect(p.canPrestige(0, PRESTIGE_EARNED_THRESHOLD)).toBe(true);
   });
 
-  it('calculates tech points from total earned', () => {
+  it('calculates tech points linearly from total earned', () => {
     const p = new PrestigeManager();
     expect(p.calculateTech(PRESTIGE_DIVISOR)).toBe(1);
-    expect(p.applyPrestige(PRESTIGE_DIVISOR * 4)).toBe(2);
-    expect(p.techPoints).toBe(2);
+    expect(p.calculateTech(PRESTIGE_DIVISOR * 3)).toBe(3);
+    expect(p.applyPrestige(1_500_000)).toBe(3);
+    expect(p.techPoints).toBe(3);
+    expect(p.nextThresholdEarned(1_200_000)).toBe(1_500_000);
   });
 
   it('enforces linear tech prerequisites', () => {

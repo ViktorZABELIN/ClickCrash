@@ -86,7 +86,7 @@ Laser is weaker than the old 20%/45s version so rocket stays the burst option an
 ## Prestige
 
 - Unlock if `buildingIndex >= 7` **OR** `totalEarned >= 2_000_000`.
-- Tech gained: `floor(sqrt(totalEarned / 500_000))`.
+- Tech gained: `floor(totalEarned / 500_000)` (linear: 500K → 1, 1.5M → 3).
 - On prestige: reset money, totalEarned, building, run upgrades; keep techPoints and purchasedTech.
 
 ## Tech tree

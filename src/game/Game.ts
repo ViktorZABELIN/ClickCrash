@@ -11,6 +11,7 @@ import { PrestigeManager } from './systems/PrestigeManager';
 import { SaveManager } from './systems/SaveManager';
 import { UpgradeManager } from './systems/UpgradeManager';
 import type { AbilityId, Building, UpgradeId } from './types';
+import { withMoneyIcon, withTechIcon } from './view/icons';
 import type { GameDom } from './view/shell';
 import { Vfx } from './view/Vfx';
 
@@ -175,7 +176,9 @@ export class Game {
   private updateTopBar(isBigReward = false): void {
     const displayMoney = this.economy.money;
     this.dom.moneyValue.textContent = formatNumber(displayMoney);
+    this.dom.sheetMoneyValue.textContent = formatNumber(displayMoney);
     this.dom.techValue.textContent = String(this.prestige.techPoints);
+    this.dom.sheetTechValue.textContent = String(this.prestige.techPoints);
     this.dom.totalEarned.textContent = formatNumber(this.economy.totalEarned);
 
     if (displayMoney > this.lastDisplayedMoney) {
@@ -200,7 +203,9 @@ export class Game {
   private updateBuildingUI(): void {
     const b = this.buildingManager.currentBuilding;
     this.dom.buildingName.textContent = b.name;
-    this.dom.buildingIndex.textContent = formatBuildingProgress(this.buildingManager.currentIndex);
+    const progress = formatBuildingProgress(this.buildingManager.currentIndex);
+    this.dom.buildingIndex.textContent = progress;
+    this.dom.progressBuildingIndex.textContent = progress;
     this.dom.hpText.textContent = `${Math.floor(this.buildingManager.currentHp)} / ${b.maxHp}`;
     this.dom.hpBar.style.width = `${100 * this.buildingManager.getHpFraction()}%`;
     this.updateBlocks();
@@ -213,8 +218,10 @@ export class Game {
     );
     this.dom.prestigeBtn.disabled = !can;
     const nextThreshold = this.prestige.nextThresholdEarned(this.economy.totalEarned);
-    this.dom.prestigeEarnedCounter.textContent =
-      formatNumber(Math.floor(this.economy.totalEarned)) + ' / ' + formatNumber(nextThreshold);
+    this.dom.prestigeEarnedCounter.innerHTML =
+      withMoneyIcon(formatNumber(Math.floor(this.economy.totalEarned))) +
+      '<span class="amount-sep">/</span>' +
+      withMoneyIcon(formatNumber(nextThreshold));
   }
 
   private renderTechTree(): void {
@@ -233,18 +240,33 @@ export class Game {
         const card = document.createElement('div');
         card.className =
           'tech-card tech-card--' + node.branch + (bought ? ' tech-card--bought' : '');
-        const reqNote =
-          !bought && node.requires && !this.prestige.has(node.requires)
-            ? `<div class="tech-req">Нужно: ${getTechName(node.requires)}</div>`
-            : '';
+
+        let lockNote = '';
+        if (!bought && !canBuy) {
+          if (node.requires && !this.prestige.has(node.requires)) {
+            lockNote = `<div class="tech-req">Требования: ${getTechName(node.requires)}</div>`;
+          } else if (node.id === 'orbital_strike' && this.prestige.purchasedCount < 6) {
+            lockNote = `<div class="tech-req">Требования: ещё ${6 - this.prestige.purchasedCount} купленных технологий</div>`;
+          } else if (this.prestige.techPoints < node.cost) {
+            lockNote = `<div class="tech-req">Требования: ${withTechIcon(String(node.cost))} (есть ${withTechIcon(String(this.prestige.techPoints))})</div>`;
+          }
+        }
+
         card.innerHTML = `
           <div class="tech-card-header">
             <span class="tech-name">${node.name}</span>
-            <span class="tech-cost">${bought ? '✓' : `${node.cost}`}</span>
+            <span class="tech-status">${bought ? 'Куплено' : ''}</span>
           </div>
           <div class="tech-desc">${node.desc}</div>
-          ${reqNote}
-          ${bought ? '' : `<button class="tech-btn" data-id="${node.id}" ${canBuy ? '' : 'disabled'} type="button">Купить</button>`}
+          ${lockNote}
+          <div class="tech-footer">
+            <div class="tech-cost">${withTechIcon(String(node.cost))}</div>
+            ${
+              bought
+                ? '<span class="tech-bought-mark">✓</span>'
+                : `<button class="tech-btn" data-id="${node.id}" ${canBuy ? '' : 'disabled'} type="button">Купить</button>`
+            }
+          </div>
         `;
         if (!bought) {
           const btn = card.querySelector('.tech-btn');
@@ -277,7 +299,7 @@ export class Game {
         </div>
         <div class="upgrade-desc">${cfg.desc}</div>
         <div class="upgrade-footer">
-          <div class="upgrade-price">${formatNumber(cfg.price)}</div>
+          <div class="upgrade-price">${withMoneyIcon(formatNumber(cfg.price))}</div>
           <button class="upgrade-btn" data-id="${cfg.id}" type="button">Купить</button>
         </div>
       `;

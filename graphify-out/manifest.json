@@ -5,13 +5,13 @@
     "semantic_hash": ""
   },
   "src/app.ts": {
-    "mtime": 1785685537.3331602,
-    "ast_hash": "c57d6ff2d9008ec28a17060b47b46d5b",
+    "mtime": 1785849607.7996242,
+    "ast_hash": "2975745a883c0664aaf56303fe6698c4",
     "semantic_hash": ""
   },
   "src/game/Game.ts": {
-    "mtime": 1785848781.1383634,
-    "ast_hash": "840b5143a7142b91a009b5c6125b9d9a",
+    "mtime": 1785850426.5890684,
+    "ast_hash": "e404850841712c9df114b32bf0378a1c",
     "semantic_hash": ""
   },
   "src/game/config/balance.ts": {
@@ -70,13 +70,13 @@
     "semantic_hash": ""
   },
   "src/game/systems/PrestigeManager.test.ts": {
-    "mtime": 1785685606.6220686,
-    "ast_hash": "a231f3085dedba3fcea8bea6a04d2e55",
+    "mtime": 1785850558.6497748,
+    "ast_hash": "2e0fb46ec325762cf93756ac1b5ffdb2",
     "semantic_hash": ""
   },
   "src/game/systems/PrestigeManager.ts": {
-    "mtime": 1785685461.7729585,
-    "ast_hash": "933b1645a0367e3a7cf6522c3d9d5035",
+    "mtime": 1785850557.4897556,
+    "ast_hash": "8000dac647184b2d885668b3a5b732fe",
     "semantic_hash": ""
   },
   "src/game/systems/SaveManager.test.ts": {
@@ -110,13 +110,13 @@
     "semantic_hash": ""
   },
   "src/game/view/Vfx.ts": {
-    "mtime": 1785848775.5404823,
-    "ast_hash": "7deb48f344f7d8ed5c984aba35a2962e",
+    "mtime": 1785850342.3969889,
+    "ast_hash": "b2525eaea05e70677ef49180c5a72f14",
     "semantic_hash": ""
   },
   "src/game/view/shell.ts": {
-    "mtime": 1785688385.045702,
-    "ast_hash": "b4810e0df63d4db3741f1200661ea93f",
+    "mtime": 1785850637.4899516,
+    "ast_hash": "7634b64fe8a33493a2790d71bda7cf41",
     "semantic_hash": ""
   },
   "src/main.ts": {
@@ -135,8 +135,8 @@
     "semantic_hash": ""
   },
   "PRD.md": {
-    "mtime": 1785848771.9297595,
-    "ast_hash": "56fcdf9ecd33cd79fd78eebeb0b25fc5",
+    "mtime": 1785850559.7170289,
+    "ast_hash": "887878c0e53741f331b1e212b2db713c",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-08-02-clickcrash-overhaul.md": {
@@ -157,6 +157,21 @@
   "src/game/systems/UpgradeManager.test.ts": {
     "mtime": 1785848782.687519,
     "ast_hash": "7b70db0bc3cae748d79408f66f2da086",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-08-04-mobile-shell-ui.md": {
+    "mtime": 1785849621.9372535,
+    "ast_hash": "ef5bde04b86bf8b4024bd86ddda471c2",
+    "semantic_hash": ""
+  },
+  "src/game/view/sheets.ts": {
+    "mtime": 1785850608.9499495,
+    "ast_hash": "59af850f68b1762eccc9514b98a50c22",
+    "semantic_hash": ""
+  },
+  "src/game/view/icons.ts": {
+    "mtime": 1785850322.2583704,
+    "ast_hash": "14265d05fc83e1e9a927eebed69cb0a5",
     "semantic_hash": ""
   }
 }
