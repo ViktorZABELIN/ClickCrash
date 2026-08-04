@@ -1,0 +1,36 @@
+---
+description: Обязательный workflow скиллов — using-superpowers + 4 установленных domain-skills
+alwaysApply: true
+---
+
+# Agent Skills Workflow
+
+Перед любым ответом или действием проверь применимые скиллы и **прочитай их `SKILL.md`**, не полагайся на память. Объяви: `Using [skill] to [purpose]`.
+
+## Базовый процесс (всегда)
+
+1. **using-superpowers** — мета-правило: если скилл подходит хотя бы на 1%, вызови его до исследования кода и уточняющих вопросов.
+2. Порядок: сначала process-скиллы (brainstorming, systematic-debugging, writing-plans…), затем domain-скиллы ниже.
+
+## Domain-скиллы (установлены в этом проекте)
+
+| Скилл | Когда читать и следовать |
+|-------|--------------------------|
+| **vercel-react-best-practices** | Пишешь / ревьюишь / рефакторишь React/Next, data fetching, bundle, re-renders, perf |
+| **vercel-composition-patterns** | API компонентов, boolean-prop hell, compound components, context, композиция |
+| **playwright-best-practices** | Пишешь/чинишь Playwright-тесты, flaky, POM, CI, a11y, PWA/canvas E2E |
+| **playwright-cli** | Нужна автоматизация браузера через CLI (`playwright-cli open/goto/snapshot…`), smoke UI без написания тест-файла |
+
+## Приоритет при пересечении
+
+- React-код → сначала **vercel-react-best-practices**, при дизайне API компонентов — ещё **vercel-composition-patterns**.
+- E2E / тесты → **playwright-best-practices**; разовый прогон UI в браузере → **playwright-cli**.
+- Canvas/vanilla TS без React → React-скиллы **не вызывать**; для UI-проверки — **playwright-cli** или browser MCP.
+
+## Graphify (этот репо)
+
+Параллельно действует `.cursor/rules/graphify.mdc`: в начале чата/проекта — `graphify update .` (или полный `graphify .`, если нет `graphify-out/graph.json`); после правок кода — снова `update`. Вопросы об архитектуре — через `graphify query/path/explain`.
+
+## Запуск в новом чате
+
+Достаточно `/using-superpowers` или фразы «работай по agent-skills-workflow» — правила подтянутся сами (`alwaysApply`). Domain-скиллы вызывать по таблице выше, не все сразу.

@@ -1,0 +1,46 @@
+---
+description: Graphify — старт сессии, запросы к графу, обновление после правок
+alwaysApply: true
+---
+
+# Graphify workflow
+
+CLI: `graphify` (PATH: `C:\Users\azabe\.local\bin` или `uv tool run --from graphifyy graphify …`).  
+Скилл: читать `~/.agents/skills/graphify/SKILL.md` при `/graphify` и вопросах об архитектуре.
+
+## 1. Старт проекта / нового чата (обязательно)
+
+В начале работы над этим репо, **до** широкого исследования кода:
+
+1. Если нет `graphify-out/graph.json` → собрать: `graphify . --code-only` (без API-ключа; полный `graphify .` — только если есть LLM-ключ для docs/images), затем при необходимости `graphify cluster-only . --no-label`.
+2. Если граф есть → освежить: `graphify update .` (AST-only, без API).
+3. Кратко сориентироваться: `graphify-out/GRAPH_REPORT.md` или `graphify query "<цель сессии>"`.
+
+Не пропускай шаг 1–2 «потому что код уже знаком».
+
+## 2. Исследование кода
+
+Перед Read / Grep / Glob по архитектуре и связям:
+
+- `graphify query "<вопрос>"`
+- `graphify path "A" "B"`
+- `graphify explain "<символ>"`
+
+Прямой Read/Grep — только для правок конкретных строк после ориентации по графу, или если `graph.json` ещё нет (тогда сначала п.1).
+
+То же правило — для subagent-промптов с exploration.
+
+## 3. После изменений в коде (обязательно)
+
+После существенных правок в `src/`, `index.html`, конфигах сборки:
+
+```bash
+graphify update .
+```
+
+Перед коммитом фичи / фазы — убедись, что граф обновлён.  
+Полный пересбор (`graphify .`) — после крупных рефакторингов или если `update` дал странный результат.
+
+## 4. Артефакты
+
+`graphify-out/` — рабочий кэш агента (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). Не удаляй без нужды.

@@ -1,0 +1,162 @@
+{
+  "package.json": {
+    "mtime": 1785685429.2846692,
+    "ast_hash": "e35955e404ed81d0b5764d7d0cd3506e",
+    "semantic_hash": ""
+  },
+  "src/app.ts": {
+    "mtime": 1785685537.3331602,
+    "ast_hash": "c57d6ff2d9008ec28a17060b47b46d5b",
+    "semantic_hash": ""
+  },
+  "src/game/Game.ts": {
+    "mtime": 1785848781.1383634,
+    "ast_hash": "840b5143a7142b91a009b5c6125b9d9a",
+    "semantic_hash": ""
+  },
+  "src/game/config/balance.ts": {
+    "mtime": 1785848759.9053857,
+    "ast_hash": "fd2fce3316ea529b36b8082320a42110",
+    "semantic_hash": ""
+  },
+  "src/game/config/buildings.test.ts": {
+    "mtime": 1785685604.0868435,
+    "ast_hash": "23b580a349a40d55f1e643226d0ca524",
+    "semantic_hash": ""
+  },
+  "src/game/config/buildings.ts": {
+    "mtime": 1785685450.260862,
+    "ast_hash": "63bd64232ab106fde2070cb883b6451b",
+    "semantic_hash": ""
+  },
+  "src/game/config/techTree.ts": {
+    "mtime": 1785688385.045702,
+    "ast_hash": "b2ad97aaca65ecabd26d064679b424dc",
+    "semantic_hash": ""
+  },
+  "src/game/systems/BuildingManager.ts": {
+    "mtime": 1785685466.3649013,
+    "ast_hash": "b2590e81fab087eeae634385cdcfbdd5",
+    "semantic_hash": ""
+  },
+  "src/game/systems/DamageManager.test.ts": {
+    "mtime": 1785685614.80716,
+    "ast_hash": "6ed146c4c2b2af73ffeeba4cef9de77d",
+    "semantic_hash": ""
+  },
+  "src/game/systems/DamageManager.ts": {
+    "mtime": 1785685469.4354792,
+    "ast_hash": "9881a117976896dd05c8f6c98eb432b1",
+    "semantic_hash": ""
+  },
+  "src/game/systems/EconomyManager.ts": {
+    "mtime": 1785685458.5644128,
+    "ast_hash": "021d5accf87b7790c43481d3f2636834",
+    "semantic_hash": ""
+  },
+  "src/game/systems/IdleManager.ts": {
+    "mtime": 1785685478.0605314,
+    "ast_hash": "2d9134260b7ba91e84ce9b3c331ef0a3",
+    "semantic_hash": ""
+  },
+  "src/game/systems/OfflineCalculator.test.ts": {
+    "mtime": 1785685608.4696913,
+    "ast_hash": "00ccf7861cc8d9fa5bc02d8061405828",
+    "semantic_hash": ""
+  },
+  "src/game/systems/OfflineCalculator.ts": {
+    "mtime": 1785685478.2822754,
+    "ast_hash": "4ef3f9c191aedf0958d6ead32cf328fe",
+    "semantic_hash": ""
+  },
+  "src/game/systems/PrestigeManager.test.ts": {
+    "mtime": 1785685606.6220686,
+    "ast_hash": "a231f3085dedba3fcea8bea6a04d2e55",
+    "semantic_hash": ""
+  },
+  "src/game/systems/PrestigeManager.ts": {
+    "mtime": 1785685461.7729585,
+    "ast_hash": "933b1645a0367e3a7cf6522c3d9d5035",
+    "semantic_hash": ""
+  },
+  "src/game/systems/SaveManager.test.ts": {
+    "mtime": 1785685610.48863,
+    "ast_hash": "384cf25c002f5b938d02e6810e4efde7",
+    "semantic_hash": ""
+  },
+  "src/game/systems/SaveManager.ts": {
+    "mtime": 1785848764.3777976,
+    "ast_hash": "3c08f3a1789878cfdac0b33b4329cb4d",
+    "semantic_hash": ""
+  },
+  "src/game/systems/UpgradeManager.ts": {
+    "mtime": 1785848768.1366656,
+    "ast_hash": "fc30322f4679bca074a5bb35ef26303a",
+    "semantic_hash": ""
+  },
+  "src/game/systems/format.ts": {
+    "mtime": 1785685456.2311869,
+    "ast_hash": "2abda3942f1a87625433a1328d66cdc9",
+    "semantic_hash": ""
+  },
+  "src/game/systems/rewardPhases.ts": {
+    "mtime": 1785685460.0960019,
+    "ast_hash": "5372436c97cdbda7b53ff57fb7dc4d6c",
+    "semantic_hash": ""
+  },
+  "src/game/types.ts": {
+    "mtime": 1785848759.9233892,
+    "ast_hash": "a30536963b15cbe96832cb30362782f5",
+    "semantic_hash": ""
+  },
+  "src/game/view/Vfx.ts": {
+    "mtime": 1785848775.5404823,
+    "ast_hash": "7deb48f344f7d8ed5c984aba35a2962e",
+    "semantic_hash": ""
+  },
+  "src/game/view/shell.ts": {
+    "mtime": 1785688385.045702,
+    "ast_hash": "b4810e0df63d4db3741f1200661ea93f",
+    "semantic_hash": ""
+  },
+  "src/main.ts": {
+    "mtime": 1785685537.3237052,
+    "ast_hash": "7ec79cf06caf0222113c3cebce0be928",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1785685429.3266654,
+    "ast_hash": "f72479e2ea98ce77a5772575207e0425",
+    "semantic_hash": ""
+  },
+  "vite.config.ts": {
+    "mtime": 1785685446.933032,
+    "ast_hash": "b69d73f4fcf4407dd98443fa6dce9f42",
+    "semantic_hash": ""
+  },
+  "PRD.md": {
+    "mtime": 1785848771.9297595,
+    "ast_hash": "56fcdf9ecd33cd79fd78eebeb0b25fc5",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-08-02-clickcrash-overhaul.md": {
+    "mtime": 1785685627.2299955,
+    "ast_hash": "8111b114ae68585a81572c2a01011f48",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-08-02-clickcrash-overhaul-design.md": {
+    "mtime": 1785685346.1162138,
+    "ast_hash": "6b398306f663ee4492ff3314dc4168dc",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1785685429.2846692,
+    "ast_hash": "cbff9a372da205f4e1fb970707339117",
+    "semantic_hash": ""
+  },
+  "src/game/systems/UpgradeManager.test.ts": {
+    "mtime": 1785848782.687519,
+    "ast_hash": "7b70db0bc3cae748d79408f66f2da086",
+    "semantic_hash": ""
+  }
+}
