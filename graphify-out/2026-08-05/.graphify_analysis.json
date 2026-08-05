@@ -1,0 +1,200 @@
+{
+  "communities": {
+    "0": [
+      "src_game_prestigemanager",
+      "src_game_prestigemanager_abilitycdmultiplier",
+      "src_game_prestigemanager_applyprestige",
+      "src_game_prestigemanager_buytech",
+      "src_game_prestigemanager_calculatetech",
+      "src_game_prestigemanager_canbuytech",
+      "src_game_prestigemanager_constructor",
+      "src_game_prestigemanager_critbonus",
+      "src_game_prestigemanager_critmultiplierbonus",
+      "src_game_prestigemanager_damagebonus",
+      "src_game_prestigemanager_dronedamagebonus",
+      "src_game_prestigemanager_extradronepower",
+      "src_game_prestigemanager_has",
+      "src_game_prestigemanager_incomebonus",
+      "src_game_prestigemanager_offlineefficiency",
+      "src_game_prestigemanager_purchasedcount",
+      "src_game_prestigemanager_startingdrones",
+      "src_game_tech_tree"
+    ],
+    "1": [
+      "package",
+      "package_dependencies",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_name",
+      "package_packagemanager",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_version",
+      "react",
+      "react_dom"
+    ],
+    "2": [
+      "src_app",
+      "src_app_app",
+      "src_game",
+      "src_game_buildings",
+      "src_game_creategame",
+      "src_game_formatnumber",
+      "src_game_prestigemanager_canprestige",
+      "src_game_reward_phases",
+      "src_game_savemanager",
+      "src_game_savemanager_load",
+      "src_game_savemanager_save",
+      "src_game_thresholds",
+      "src_main"
+    ],
+    "3": [
+      "src_game_buildingmanager",
+      "src_game_buildingmanager_advance",
+      "src_game_buildingmanager_constructor",
+      "src_game_buildingmanager_currentbuilding",
+      "src_game_buildingmanager_damage",
+      "src_game_buildingmanager_getdamagestate",
+      "src_game_buildingmanager_gethpfraction",
+      "src_game_buildingmanager_markdeciledamaged",
+      "src_game_buildingmanager_setstate",
+      "src_game_getrewardphasemultiplier",
+      "src_game_idlemanager",
+      "src_game_idlemanager_constructor",
+      "src_game_idlemanager_tick"
+    ],
+    "4": [
+      "src_game_economymanager",
+      "src_game_economymanager_add",
+      "src_game_economymanager_canafford",
+      "src_game_economymanager_constructor",
+      "src_game_economymanager_spend",
+      "src_game_upgrademanager",
+      "src_game_upgrademanager_constructor",
+      "src_game_upgrademanager_getupgradeconfig",
+      "src_game_upgrademanager_trybuy"
+    ],
+    "5": [
+      "package_devdependencies",
+      "package_devdependencies_vite",
+      "package_devdependencies_vitejs_plugin_react",
+      "vite",
+      "vitejs_plugin_react"
+    ],
+    "6": [
+      "src_game_damagemanager",
+      "src_game_damagemanager_clickdamage",
+      "src_game_damagemanager_constructor",
+      "src_game_damagemanager_dronedamagepersecond",
+      "src_game_damagemanager_rollclickdamage"
+    ],
+    "7": [
+      "vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.1568627450980392,
+    "1": 0.14285714285714285,
+    "2": 0.21794871794871795,
+    "3": 0.1794871794871795,
+    "4": 0.2777777777777778,
+    "5": 0.4,
+    "6": 0.4,
+    "7": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_game_prestigemanager",
+      "label": "PrestigeManager",
+      "degree": 18
+    },
+    {
+      "id": "src_game_creategame",
+      "label": "createGame()",
+      "degree": 11
+    },
+    {
+      "id": "src_game_buildingmanager",
+      "label": "BuildingManager",
+      "degree": 9
+    },
+    {
+      "id": "src_game_economymanager",
+      "label": "EconomyManager",
+      "degree": 5
+    },
+    {
+      "id": "src_game_damagemanager",
+      "label": "DamageManager",
+      "degree": 5
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 4
+    },
+    {
+      "id": "src_game_upgrademanager",
+      "label": "UpgradeManager",
+      "degree": 4
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 3
+    },
+    {
+      "id": "src_game_tech_tree",
+      "label": "TECH_TREE",
+      "degree": 3
+    },
+    {
+      "id": "src_game_idlemanager",
+      "label": "IdleManager",
+      "degree": 3
+    }
+  ],
+  "surprises": [
+    {
+      "source": "App()",
+      "target": "createGame()",
+      "source_files": [
+        "src/App.jsx",
+        "src/game.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `PrestigeManager` connect `Community 0` to `Community 2`?",
+      "why": "High betweenness centrality (0.218) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `BuildingManager` connect `Community 3` to `Community 2`?",
+      "why": "High betweenness centrality (0.123) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `createGame()` connect `Community 2` to `Community 0`, `Community 3`, `Community 4`, `Community 6`?",
+      "why": "High betweenness centrality (0.100) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `name`, `version`, `private` to the rest of the system?",
+      "why": "14 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Community 1` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

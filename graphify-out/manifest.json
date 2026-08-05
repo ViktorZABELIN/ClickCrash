@@ -218,5 +218,60 @@
     "mtime": 1785853993.6539466,
     "ast_hash": "787b842d057c499add1ec1a109d38b46",
     "semantic_hash": ""
+  },
+  "docs/yandex-games-doc.md": {
+    "mtime": 1785915737.9681344,
+    "ast_hash": "807de0081d7bccd800f4c0b7a0363ad3",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/assets/ya-sdk.js": {
+    "mtime": 1781197112.0,
+    "ast_hash": "465e6513f93944a741ac64dee51cd8ae",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/README.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "7df6c0f6afceb6a22bb84be8a3502595",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/SKILL.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "2f12fdb8e712928a39b53d6968109c12",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/browser-html5.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "3bc353d6c9385dfe2af15bc0a1c1fcf6",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/godot.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "27d2ae5971d490bc573a35ac8856e24f",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/publishing.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "df29697b018d9e7509d70df182d58533",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/rules-and-requirements.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "e55a0ba59ab8049d034c47841d616113",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/unity.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "a413f74df4081cf193611b2a236649e0",
+    "semantic_hash": ""
+  },
+  ".cursor/skills/yandex-games-skill-main/references/yandex-sdk.md": {
+    "mtime": 1781197112.0,
+    "ast_hash": "7da2a8d00bfc00c44bc907cbd09deb89",
+    "semantic_hash": ""
+  },
+  "docs/prompt.txt": {
+    "mtime": 1785924251.2098203,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
   }
 }

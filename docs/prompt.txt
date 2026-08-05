@@ -1,0 +1,29 @@
+Контекст и спецификация:
+- Полная дока: docs/yandex-games-doc.md
+- Скилл: .cursor/skills/yandex-games-dev/SKILL.md
+- Шпаргалки: .cursor/skills/yandex-games-dev/references/*
+- Wrapper-образец: .cursor/skills/yandex-games-dev/assets/ya-sdk.js
+Приоритет источников: разделы SDK API в docs/yandex-games-doc.md (Подключение, Реклама, Данные игрока, События и т.д.) важнее HTML-примеров и обзорных страниц; при расхождении с примерами — следовать API-разделам / сигнатурам.
+Задача: встроить Yandex Games SDK в игру.
+Стек: <vanilla TypeScript / укажи свой>.
+Точка входа: <например index.html + src/main.ts>.
+Сделать:
+1. Подключить SDK: для архива на Яндексе — `/sdk.js`; не использовать устаревший v2.
+2. Создать модуль платформы (например src/platform/yandex.ts) на базе ya-sdk.js:
+   - init()
+   - ready() → LoadingAPI.ready() после того, как игра реально готова к вводу
+   - showFullscreenAd / showRewardedAd
+   - save/load через player.setData/getData
+   - lang() из environment.i18n.lang
+   - подписка на game_api_pause / game_api_resume: пауза геймплея + mute звука
+3. Встроить вызовы в жизненный цикл игры:
+   - init до старта
+   - ready() когда можно играть
+   - interstitial в логических паузах (между уровнями / после поражения), не чаще чем допускает платформа
+   - rewarded только по явному действию игрока с понятной наградой
+   - автосохранение прогресса после значимых действий
+4. Не ломать игру вне Яндекса: если YaGames нет — no-op / localStorage fallback для dev.
+5. Не добавлять покупки и лидерборды, пока не попрошу.
+6. В конце: список изменённых файлов + как локально проверить через npx @yandex-games/sdk-dev-proxy.
+Перед кодом прочитай SKILL.md и разделы «Подключение», «Загрузка игры», «Реклама», «Данные игрока», «События» в docs/yandex-games-doc.md.
+Пиши yarn, если нужны пакеты. Отвечай по-русски.
